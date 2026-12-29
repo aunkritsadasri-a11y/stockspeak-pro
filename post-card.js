@@ -318,31 +318,33 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
     const cardNumStr = String(payload.cardNumber || 1).padStart(2, '0');
     const totalStr = String(payload.totalCards || 60);
     if (showNumber) {
+      ctx.textAlign = 'left';
       ctx.fillStyle = accentColor;
       ctx.font = `800 ${mm(3.4)}px ${font}`;
-      ctx.fillText(cardNumStr, sx, sy + mm(6.2));
-      drawSuitSymbol(ctx, pillar.code, sx + mm(2.1), sy + mm(9.5), mm(1.6), accentColor);
+      ctx.fillText(cardNumStr, sx + mm(1.6), sy + mm(6.2));
+      drawSuitSymbol(ctx, pillar.code, sx + mm(3.7), sy + mm(9.6), mm(1.55), accentColor);
     }
 
     // Top-right pill badge (pillar + level)
+    ctx.textAlign = 'left';
     const badgeText = payload.level ? `${pillar.label} · ${payload.level}` : pillar.label;
     ctx.font = `700 ${mm(2.15)}px ${font}`;
     const bWidth = ctx.measureText(badgeText).width + mm(4.8);
     ctx.fillStyle = t.cardInner;
-    roundRect(ctx, sx + sw - bWidth, sy + mm(1.8), bWidth, mm(5.2), mm(2.6));
+    roundRect(ctx, sx + sw - bWidth - mm(0.8), sy + mm(1.8), bWidth, mm(5.2), mm(2.6));
     ctx.fill();
     ctx.strokeStyle = accentColor;
     ctx.lineWidth = mm(0.22);
     ctx.stroke();
     ctx.fillStyle = theme === 'light' ? pillar.color : t.text;
-    ctx.fillText(badgeText, sx + sw - bWidth + mm(2.4), sy + mm(5.2));
+    ctx.fillText(badgeText, sx + sw - bWidth + mm(1.6), sy + mm(5.2));
 
     // ==================== QUIZ FRONT (GUESS THE TERM) ====================
     if (side === 'front-quiz') {
       const cx = x + w / 2;
-      const cy = y + h / 2;
+      const cy = y + h / 2 - mm(1.5);
 
-      // Decorative diamond ring
+      // Decorative ring
       ctx.strokeStyle = t.cardInner;
       ctx.lineWidth = mm(0.5);
       ctx.beginPath();
@@ -387,8 +389,21 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
 
       // Prompt at bottom
       ctx.fillStyle = t.muted;
-      ctx.font = `600 ${mm(2.05)}px ${font}`;
-      ctx.fillText('อธิบายคำนี้ + กับดักให้ได้ใน 10 วินาที!', cx, sy + sh - mm(6.8));
+      ctx.font = `600 ${mm(2.0)}px ${font}`;
+      ctx.fillText('อธิบายคำนี้ + กับดักให้ได้ใน 10 วินาที!', cx, sy + sh - mm(11.5));
+
+      // Inverted bottom-right corner index (authentic Poker playing card detail)
+      if (showNumber) {
+        ctx.save();
+        ctx.translate(sx + sw - mm(1.6), sy + sh - mm(4.2));
+        ctx.rotate(Math.PI);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accentColor;
+        ctx.font = `800 ${mm(3.4)}px ${font}`;
+        ctx.fillText(cardNumStr, 0, mm(6.0));
+        drawSuitSymbol(ctx, pillar.code, mm(2.1), mm(9.4), mm(1.55), accentColor);
+        ctx.restore();
+      }
 
       ctx.textAlign = 'left';
     } else {
@@ -922,9 +937,16 @@ export function downloadCanvasPng(canvas, filename) {
 }
 
 export function printA4Canvas(canvas, title = 'StockSpeak Pro A4 Card Sheet') {
-  const dataUrl = canvas.toDataURL('image/png');
-  const win = window.open('', '_blank', 'width=900,height=1100');
+  return printAllA4Sheets([canvas.toDataURL('image/png')], title);
+}
+
+export function printAllA4Sheets(dataUrls, title = 'StockSpeak Pro A4 Deck') {
+  if (!dataUrls || !dataUrls.length) return false;
+  const win = window.open('', '_blank', 'width=960,height=1100');
   if (!win) return false;
+  const pagesHtml = dataUrls
+    .map((url, idx) => `<div class="page"><img src="${url}" alt="Page ${idx + 1}" /></div>`)
+    .join('\n');
   win.document.write(`<!DOCTYPE html>
 <html lang="th">
 <head>
@@ -933,17 +955,112 @@ export function printA4Canvas(canvas, title = 'StockSpeak Pro A4 Card Sheet') {
 <style>
   @page { size: A4 portrait; margin: 0; }
   html, body { margin: 0; padding: 0; background: #fff; }
+  .page { width: 210mm; height: 297mm; page-break-after: always; break-after: page; overflow: hidden; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
   img { display: block; width: 210mm; height: 297mm; object-fit: contain; }
   @media screen {
-    body { background: #1e293b; display: grid; place-items: center; min-height: 100vh; }
-    img { max-width: 96vw; height: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    body { background: #1e293b; padding: 18px 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .page { width: min(92vw, 794px); height: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.45); background: #fff; }
+    img { width: 100%; height: auto; }
   }
 </style>
 </head>
 <body>
-  <img src="${dataUrl}" alt="${title}" onload="setTimeout(function(){ window.print(); }, 250);" />
+  ${pagesHtml}
+  <script>
+    window.addEventListener('load', function() { setTimeout(function() { window.print(); }, 350); });
+  <\/script>
 </body>
 </html>`);
   win.document.close();
   return true;
 }
+
+export const BONUS_DECK_CARDS = [
+  {
+    type: 'term',
+    category: 'หุ้นไทย & พื้นฐาน',
+    level: 'คู่มือ',
+    badge: 'วิธีเล่น',
+    kicker: 'คู่มือประจำกล่อง',
+    title: 'วิธีเล่น & ใช้เซ็ตไพ่',
+    fullTitle: 'HOW TO PLAY · 3 MODES',
+    reading: 'เลือกเล่นได้ 3 โหมดทั้งเดี่ยวและกลุ่ม',
+    subtitle: '3 โหมดฝึกความคมทางการลงทุน',
+    meaning: '1) ท่องเดี่ยว: อ่านหน้าคำศัพท์ แล้วอธิบายความหมาย + กับดักก่อนพลิกเฉลย  2) ทายแข่งเพื่อน: จับเวลา 10 วิ ใครอธิบายตรงและยกตัวอย่างได้แม่นรับ 1 แต้ม  3) ซ้อมทำคลิป: หยิบสุ่ม 3 ใบต่อกันแล้วอัดคลิป 60 วิ',
+    formula: 'กติกาเร็ว: เก็บครบ 5 ใบก่อนชนะ หรือแบ่งเป็น 4 กองตามสัญลักษณ์มุมไพ่ (TH/US/TA/CR)',
+    script: 'เซ็ตเดียวฝึกได้ทั้งอ่านงบ คุยกับเพื่อน และซ้อมพูดหน้ากล้อง — เปิดคู่เว็บ stockspeak-pro.cloud.run เพื่อลองคำนวณจริง!',
+    trap: 'คำเตือน: เนื้อหาจัดทำเพื่อการเรียนรู้และบริหารความเสี่ยงเท่านั้น ไม่ใช่คำแนะนำการลงทุน',
+    cardNumber: 61,
+    totalCards: 65,
+  },
+  {
+    type: 'term',
+    category: 'หุ้นไทย & พื้นฐาน',
+    level: 'คั่นหมวด',
+    badge: 'หุ้นไทย',
+    kicker: 'ใบคั่นหมวด 1/4',
+    title: 'หุ้นไทย & พื้นฐาน',
+    fullTitle: 'THAI EQUITIES · 15 CARDS',
+    reading: 'สัญลักษณ์: ข้าวหลามตัดสีเขียว (01–15)',
+    subtitle: 'TH · งบการเงิน ปันผล กฎตลาดไทย',
+    meaning: 'รวม 15 ศัพท์แกนหลักสำหรับอ่านหุ้นไทยตั้งแต่มือใหม่จนถึงขั้นลึก: P/E, P/BV, Dividend Yield, ROE, D/E, EPS, XD/XR/XW, Ceiling & Floor, NVDR, Free Float, SET50, Market Cap, Spread, ATC/ATO และ Tender Offer',
+    formula: 'เช็ก 3 อย่างก่อนซื้อหุ้นไทย: กำไรโตจริงไหม (EPS/ROE), หนี้เยอะไหม (D/E), ราคานี้คืนทุนกี่ปี (P/E)',
+    script: 'หุ้นไทยชนะได้ด้วยวินัยและเข้าใจกติกาเฉพาะตลาดอย่าง XD, NVDR และ Tick Size ครับ',
+    trap: 'ระวัง Dividend Trap — ปันผลสูงเพราะราคาหุ้นร่วงหนัก หรือกำไรพิเศษครั้งเดียว',
+    cardNumber: 62,
+    totalCards: 65,
+  },
+  {
+    type: 'term',
+    category: 'หุ้นนอก & มหภาค',
+    level: 'คั่นหมวด',
+    badge: 'หุ้นนอก',
+    kicker: 'ใบคั่นหมวด 2/4',
+    title: 'หุ้นนอก & มหภาค',
+    fullTitle: 'GLOBAL & MACRO · 15 CARDS',
+    reading: 'สัญลักษณ์: ดาวสีน้ำเงิน (16–30)',
+    subtitle: 'US · ดัชนีโลก ETF เฟด และเงินเฟ้อ',
+    meaning: 'รวม 15 ศัพท์จำเป็นสำหรับสายหุ้นต่างประเทศและภาพเศรษฐกิจโลก: ETF, S&P 500, Nasdaq 100, Fed/FOMC, CPI, Bond Yield 10Y, Guidance, Buyback, Stock Split, ADR/DR, DCA, FX Risk, Forward P/E, FCF และ Short Squeeze',
+    formula: 'จำให้แม่น: ดอกเบี้ย Fed และ US10Y คือแรงโน้มถ่วงของราคาหุ้นเติบโตทั่วโลก',
+    script: 'ลงทุนหุ้นนอกอย่าลืมคิดค่าเงิน (FX) และเปรียบเทียบต้นทุน DR กับซื้อตรงทุกครั้งครับ',
+    trap: 'ระวังหุ้นงบดีแต่ลด Guidance หรือเงินบาทแข็งกินกำไรดอลลาร์จนหายหมด',
+    cardNumber: 63,
+    totalCards: 65,
+  },
+  {
+    type: 'term',
+    category: 'สายเทรด & กราฟ',
+    level: 'คั่นหมวด',
+    badge: 'สายเทรด',
+    kicker: 'ใบคั่นหมวด 3/4',
+    title: 'สายเทรด & กราฟ',
+    fullTitle: 'TRADING & TA · 15 CARDS',
+    reading: 'สัญลักษณ์: แท่งกราฟสีส้ม (31–45)',
+    subtitle: 'TA · แนวรับต้าน โมเมนตัม คุมเสี่ยง',
+    meaning: 'รวม 15 ศัพท์สายเทรดที่ใช้จริงทุกวัน: แนวรับ-ต้าน, Breakout/Fakeout, SL/TP, Risk/Reward (R:R), Position Sizing, RSI/Divergence, EMA, MACD, Volume Profile, Margin/Leverage, Long/Short, Liquidation, Slippage, Drawdown และ Limit Order',
+    formula: 'อยู่รอดในตลาด = คำนวณ Position Size ก่อนเข้า + ตั้ง SL ก่อนกด + R:R ≥ 1:2',
+    script: 'คนเทรดเก่งไม่ใช่คนทายแม่นสุด แต่คือคนที่คุม Drawdown ตอนผิดทางได้เล็กที่สุดครับ',
+    trap: 'ระวังเลื่อนหนี Stop Loss และใช้ Leverage เกินตัวจนโดนไส้เทียนล้างพอร์ต',
+    cardNumber: 64,
+    totalCards: 65,
+  },
+  {
+    type: 'term',
+    category: 'คริปโต & เหรียญ',
+    level: 'คั่นหมวด',
+    badge: 'คริปโต',
+    kicker: 'ใบคั่นหมวด 4/4',
+    title: 'คริปโต & เหรียญ',
+    fullTitle: 'CRYPTO & ON-CHAIN · 15 CARDS',
+    reading: 'สัญลักษณ์: เหรียญหกเหลี่ยมสีฟ้า (46–60)',
+    subtitle: 'CR · Tokenomics, DeFi และความปลอดภัย',
+    meaning: 'รวม 15 ศัพท์รอดตายในโลกคริปโต: Halving, FDV, Circulating Supply, Token Unlock, Funding Rate, Open Interest, BTC.D, DeFi/TVL, Staking/APY, Gas Fee, Hot/Cold Wallet, Seed Phrase, Stablecoin, Rug Pull และ On-chain/Whale',
+    formula: 'เช็กก่อนซื้อเหรียญใหม่: Float Ratio, FDV, ปฏิทิน Cliff Unlock และความปลอดภัยกระเป๋า',
+    script: 'ในโลกคริปโต รู้จัก Tokenomics และรักษา Seed Phrase สำคัญกว่าการหาเหรียญเด้ง 10 เท่าครับ',
+    trap: 'ระวังเหรียญ Low Float / High FDV และห้ามกรอก Seed Phrase ให้ใครเด็ดขาด',
+    cardNumber: 65,
+    totalCards: 65,
+  },
+];
+

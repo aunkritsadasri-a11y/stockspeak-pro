@@ -65,7 +65,8 @@ const server = http.createServer(async (req, res) => {
     }
     const content = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
-    const cache = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
+    const noCache = ['.html', '.js', '.mjs', '.css', '.json'].includes(ext);
+    const cache = noCache ? 'no-cache, must-revalidate' : 'public, max-age=3600';
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Cache-Control': cache,

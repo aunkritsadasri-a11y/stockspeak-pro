@@ -1,7 +1,9 @@
 import { CATEGORIES, TERMS } from './data/terms.js';
 import { QUIZZES } from './data/quizzes.js';
 import { MARKET_CASES } from './data/cases.js';
-import { renderPostCard, renderA4DeckSheet, downloadCanvasPng, printA4Canvas } from './post-card.js';
+import { renderPostCard, renderA4DeckSheet, downloadCanvasPng, printA4Canvas, printAllA4Sheets, BONUS_DECK_CARDS } from './post-card.js?v=5';
+import { createZipBlob, canvasToUint8Array, textToUint8Array, triggerBlobDownload } from './zip-export.js?v=4';
+import { renderTuckBoxDieline } from './tuck-box.js?v=4';
 import {
   initCloudSync,
   signInWithGoogle,
@@ -408,11 +410,16 @@ function termToCardPayload(term) {
 
 function getA4DeckPayloads() {
   const filter = document.getElementById('a4-deck-select').value;
+  const includeBonus = document.getElementById('a4-bonus-check')?.checked;
   let items = TERMS;
   if (filter === 'bookmarks') items = TERMS.filter((t) => state.bookmarks.includes(t.id));
   else if (filter === 'studio') items = state.studioQueue.map((id) => TERM_MAP[id]).filter(Boolean);
   else if (filter !== 'all') items = TERMS.filter((t) => t.category === filter);
-  return items.map((t) => termToCardPayload(t));
+  const payloads = items.map((t) => termToCardPayload(t));
+  if (filter === 'all' && includeBonus) {
+    return [...payloads.map((p) => ({ ...p, totalCards: 65 })), ...BONUS_DECK_CARDS];
+  }
+  return payloads;
 }
 
 function setPostCardMode(mode) {
@@ -420,8 +427,182 @@ function setPostCardMode(mode) {
   document.querySelectorAll('.pc-mode-tab').forEach((b) => b.classList.toggle('active', b.dataset.pcmode === mode));
   document.getElementById('pc-single-pane').classList.toggle('hidden', mode !== 'single');
   document.getElementById('pc-a4-pane').classList.toggle('hidden', mode !== 'a4');
+  document.getElementById('pc-box-pane').classList.toggle('hidden', mode !== 'box');
   if (mode === 'single') redrawPostCard();
-  else redrawA4Sheet();
+  else if (mode === 'a4') redrawA4Sheet();
+  else redrawTuckBox();
+}
+
+function redrawTuckBox() {
+  const canvas = document.getElementById('pc-box-canvas');
+  const spec = renderTuckBoxDieline(canvas, {
+    theme: document.getElementById('box-theme-select').value,
+    cardCount: Math.max(30, Math.min(120, Number(document.getElementById('box-count').value) || 65)),
+    gsm: Number(document.getElementById('box-gsm').value) || 310,
+    title: document.getElementById('box-title').value.trim() || 'StockSpeak Pro',
+    subtitle: document.getElementById('box-subtitle').value.trim() || 'คัมภีร์ไพ่ความรู้การลงทุน 4 สาย',
+    editionTag: document.getElementById('box-edition').value.trim() || 'VOL.1',
+    priceText: document.getElementById('box-price').value.trim() || '390.-',
+    showGuides: document.getElementById('box-guides-check').checked,
+  });
+  document.getElementById('box-spec-badge').textContent = `กล่องสำเร็จ ${spec.innerW} × ${spec.innerH} × ${spec.depth} mm · กางออก ${spec.flatW.toFixed(1)} × ${spec.flatH.toFixed(1)} mm`;
+}
+
+function buildPrintSpecReadme(count, side, theme) {
+  return `StockSpeak Pro — คู่มือสเปกไฟล์สำหรับส่งโรงพิมพ์ไพ่ป๊อก
+==========================================================
+จำนวนการ์ดในชุด: ${count} ใบ (+ ไฟล์หลังไพ่ deck-back.png)
+รูปแบบด้านหน้า: ${side === 'knowledge' ? 'หน้าไพ่ความรู้เต็มใบ' : side === 'front-quiz' ? 'หน้าไพ่ทายศัพท์ (มุมกลับหัว 180°)' : 'หลังไพ่'}
+ธีมสี: ${theme}
+
+ขนาดมาตรฐานไพ่ป๊อก (Poker Size) @ 300 DPI:
+- ขนาดตัดสำเร็จ (Trim Size): 63 × 88 mm (744 × 1039 px)
+- ขนาดรวมระยะตัดตก (Bleed 3 mm รอบด้าน): 69 × 94 mm (815 × 1110 px)
+- ระยะปลอดภัยด้านใน (Safe Zone): ห่างจากขอบตัด 4 mm
+- มุมโค้ง (Corner Radius): 3.2 mm
+
+ข้อแนะนำวัสดุสำหรับการผลิตขายจริง:
+- กระดาษ: อาร์ตการ์ด 310–350 แกรม หรือกระดาษไพ่แกนดำ/ฟ้า (Black/Blue Core 310 gsm)
+- การเคลือบ: ลามิเนตด้าน (Matte) หรือ Linen Finish ลดรอยนิ้วมือและสับไพ่ลื่น
+- กล่องใส่ไพ่: ใช้ไฟล์แบบกล่องจากแท็บ "กล่องใส่ไพ่ (Tuck Box)" กระดาษอาร์ตการ์ด 350–400 แกรม
+
+หากต้องการแก้ไขเพิ่มเติมหรือดาวน์โหลดใหม่: https://stockspeak-pro.cloud.run
+`;
+}
+
+async function runZipExport(mode) {
+  const payloads = getA4DeckPayloads();
+  if (!payloads.length) {
+    showToast('ยังไม่มีการ์ดในชุดที่เลือก');
+    return;
+  }
+  const side = document.getElementById('a4-side-select').value;
+  const theme = document.getElementById('a4-theme-select').value;
+  const mirrorColumns = document.getElementById('a4-mirror-check').checked;
+  const wrap = document.getElementById('zip-progress-wrap');
+  const bar = document.getElementById('zip-progress-bar');
+  const text = document.getElementById('zip-progress-text');
+  const btnCards = document.getElementById('zip-cards-btn');
+  const btnA4 = document.getElementById('zip-a4-btn');
+
+  wrap.classList.remove('hidden');
+  btnCards.disabled = true;
+  btnA4.disabled = true;
+
+  try {
+    const files = [];
+    const offscreen = document.createElement('canvas');
+
+    if (mode === 'cards') {
+      const totalSteps = payloads.length + 1;
+      for (let i = 0; i < payloads.length; i++) {
+        const p = payloads[i];
+        text.textContent = `กำลังเรนเดอร์การ์ด ${i + 1} / ${payloads.length} (69×94 mm @ 300 DPI)...`;
+        bar.style.width = `${Math.round(((i + 1) / totalSteps) * 100)}%`;
+        renderPostCard(offscreen, p, {
+          ratio: 'poker-bleed',
+          theme,
+          side: side === 'back' ? 'knowledge' : side,
+          showGuides: false,
+          showNumber: true,
+          showReading: true,
+        });
+        const num = String(p.cardNumber || i + 1).padStart(2, '0');
+        const safeTitle = String(p.title || 'card').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '') || `card-${num}`;
+        const bytes = await canvasToUint8Array(offscreen);
+        files.push({ name: `fronts/${num}-${safeTitle}.png`, data: bytes });
+        if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+      }
+
+      text.textContent = 'กำลังสร้างไฟล์หลังไพ่ & สเปกโรงพิมพ์...';
+      renderPostCard(offscreen, payloads[0], {
+        ratio: 'poker-bleed',
+        theme,
+        side: 'back',
+        showGuides: false,
+        showNumber: false,
+        showReading: false,
+      });
+      files.push({ name: 'deck-back-69x94mm-bleed.png', data: await canvasToUint8Array(offscreen) });
+      files.push({ name: 'PRINT_SPEC_TH.txt', data: textToUint8Array(buildPrintSpecReadme(payloads.length, side, theme)) });
+
+      const zipBlob = createZipBlob(files);
+      triggerBlobDownload(zipBlob, `stockspeak-pro-${payloads.length}cards-300dpi.zip`);
+      showToast(`ดาวน์โหลด ZIP ครบ ${payloads.length} ใบ + หลังไพ่เรียบร้อย!`);
+    } else {
+      const totalPages = Math.ceil(payloads.length / 9);
+      for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+        text.textContent = `กำลังสร้างแผ่น A4 หน้า ${pIdx + 1} / ${totalPages}...`;
+        bar.style.width = `${Math.round(((pIdx + 1) / (totalPages + 1)) * 100)}%`;
+        renderA4DeckSheet(offscreen, payloads, {
+          theme,
+          side,
+          showNumber: true,
+          showReading: true,
+          pageIndex: pIdx,
+          pageLabel: `หน้า ${pIdx + 1}/${totalPages}`,
+          mirrorColumns,
+        });
+        files.push({ name: `A4-${side}-page-${String(pIdx + 1).padStart(2, '0')}.png`, data: await canvasToUint8Array(offscreen) });
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      renderA4DeckSheet(offscreen, payloads.slice(0, 9), {
+        theme,
+        side: 'back',
+        showNumber: false,
+        showReading: false,
+        pageIndex: 0,
+        pageLabel: 'แผ่นหลังไพ่ 9 ใบ (พิมพ์ 2 หน้า)',
+        mirrorColumns: true,
+      });
+      files.push({ name: 'A4-deck-back-9up.png', data: await canvasToUint8Array(offscreen) });
+      files.push({ name: 'PRINT_SPEC_TH.txt', data: textToUint8Array(buildPrintSpecReadme(payloads.length, side, theme)) });
+
+      const zipBlob = createZipBlob(files);
+      triggerBlobDownload(zipBlob, `stockspeak-pro-A4-sheets-${totalPages}pages.zip`);
+      showToast(`ดาวน์โหลด ZIP แผ่น A4 ครบ ${totalPages} หน้า + หลังไพ่เรียบร้อย!`);
+    }
+    bar.style.width = '100%';
+    text.textContent = 'สร้างไฟล์สำเร็จ!';
+  } catch (err) {
+    console.error(err);
+    showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ ZIP');
+  } finally {
+    btnCards.disabled = false;
+    btnA4.disabled = false;
+    setTimeout(() => wrap.classList.add('hidden'), 2000);
+  }
+}
+
+async function printAllDeckPages() {
+  const payloads = getA4DeckPayloads();
+  if (!payloads.length) {
+    showToast('ยังไม่มีการ์ดในชุดที่เลือก');
+    return;
+  }
+  const side = document.getElementById('a4-side-select').value;
+  const theme = document.getElementById('a4-theme-select').value;
+  const mirrorColumns = document.getElementById('a4-mirror-check').checked;
+  const totalPages = Math.ceil(payloads.length / 9);
+  const offscreen = document.createElement('canvas');
+  const dataUrls = [];
+
+  showToast(`กำลังเตรียมหน้า A4 ทั้งหมด ${totalPages} แผ่น...`);
+  for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+    renderA4DeckSheet(offscreen, payloads, {
+      theme,
+      side,
+      showNumber: true,
+      showReading: true,
+      pageIndex: pIdx,
+      pageLabel: `หน้า ${pIdx + 1}/${totalPages}`,
+      mirrorColumns,
+    });
+    dataUrls.push(offscreen.toDataURL('image/png'));
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  const ok = printAllA4Sheets(dataUrls, `StockSpeak Pro — ทั้งเซ็ต ${payloads.length} ใบ (${totalPages} หน้า A4)`);
+  if (!ok) showToast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต Pop-up หรือกดดาวน์โหลด A4 ZIP แทน');
 }
 
 function openPostCardModal(payload, startMode = 'single') {
@@ -1995,9 +2176,9 @@ function bindEvents() {
     showToast('ดาวน์โหลดการ์ด PNG ความละเอียด 300 DPI แล้ว!');
   };
 
-  ['a4-deck-select', 'a4-side-select', 'a4-theme-select', 'a4-mirror-check'].forEach((id) => {
+  ['a4-deck-select', 'a4-side-select', 'a4-theme-select', 'a4-mirror-check', 'a4-bonus-check'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => {
-      if (id === 'a4-deck-select') a4Page = 0;
+      if (id === 'a4-deck-select' || id === 'a4-bonus-check') a4Page = 0;
       if (id === 'a4-side-select' && document.getElementById(id).value === 'back') {
         document.getElementById('a4-mirror-check').checked = true;
       }
@@ -2015,6 +2196,21 @@ function bindEvents() {
   document.getElementById('a4-print-btn').onclick = () => {
     const ok = printA4Canvas(document.getElementById('pc-a4-canvas'), `StockSpeak Pro A4 — แผ่น ${a4Page + 1}`);
     if (!ok) showToast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณากดดาวน์โหลดแผ่น A4 PNG แทน');
+  };
+  document.getElementById('a4-print-all-btn').onclick = printAllDeckPages;
+  document.getElementById('zip-cards-btn').onclick = () => runZipExport('cards');
+  document.getElementById('zip-a4-btn').onclick = () => runZipExport('a4');
+
+  ['box-title', 'box-price', 'box-subtitle', 'box-edition', 'box-count'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', redrawTuckBox);
+  });
+  ['box-theme-select', 'box-gsm', 'box-guides-check'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', redrawTuckBox);
+  });
+  document.getElementById('box-download-btn').onclick = () => {
+    const count = Number(document.getElementById('box-count').value) || 65;
+    downloadCanvasPng(document.getElementById('pc-box-canvas'), `stockspeak-tuckbox-dieline-${count}cards.png`);
+    showToast('ดาวน์โหลดแบบกล่อง Dieline PNG แล้ว!');
   };
 
   // Close modals
