@@ -133,6 +133,8 @@
       <div class="list-meta">
         <span id="glossary-count-text">แสดง 60 คำศัพท์</span>
         <div class="list-meta-actions">
+          <button type="button" class="link-btn" id="open-deck-print-btn">พิมพ์เซ็ตไพ่ 60 ใบ (A4)</button>
+          <span class="dot-sep">•</span>
           <button type="button" class="link-btn" id="clear-filters-btn">ล้างตัวกรอง</button>
           <span class="dot-sep">•</span>
           <button type="button" class="link-btn" id="open-backup-btn">ซิงก์/สำรองข้อมูล</button>
@@ -862,37 +864,107 @@
     </div>
   </div>
 
-  <!-- ==================== POST CARD PNG GENERATOR MODAL ==================== -->
-  <div class="modal-backdrop hidden" id="postcard-modal" role="dialog" aria-modal="true" aria-label="สร้างรูปการ์ดโพสต์ PNG">
-    <div class="modal-card modal-wide">
+  <!-- ==================== POKER CARD & PRINT DECK STUDIO MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="postcard-modal" role="dialog" aria-modal="true" aria-label="สตูดิโอการ์ดไพ่ป๊อก & แผ่นพิมพ์ A4">
+    <div class="modal-card modal-wide modal-deck">
       <div class="modal-head">
         <div>
-          <p class="modal-kicker">ส่งออกภาพคมชัดสำหรับ TikTok / IG / Reels / X</p>
-          <h3 class="modal-title">สร้างรูปการ์ดโพสต์ PNG</h3>
+          <p class="modal-kicker">มาตรฐานไพ่ป๊อกสากล 63 × 88 mm · 300 DPI พร้อมส่งโรงพิมพ์หรือพิมพ์เอง</p>
+          <h3 class="modal-title">สตูดิโอการ์ดไพ่ป๊อก &amp; พิมพ์เซ็ต A4</h3>
         </div>
         <button type="button" class="icon-btn" id="pc-close-btn" aria-label="ปิด">✕</button>
       </div>
-      <div class="modal-body postcard-body">
+      <div class="pc-mode-tabs">
+        <button type="button" class="pc-mode-tab active" data-pcmode="single">การ์ดเดี่ยว (ส่งโรงพิมพ์ / โพสต์)</button>
+        <button type="button" class="pc-mode-tab" data-pcmode="a4">แผ่นรวม A4 (9 ใบ/หน้า · ตัดเอง)</button>
+      </div>
+
+      <!-- Single Card View -->
+      <div class="modal-body postcard-body" id="pc-single-pane">
         <div class="pc-canvas-wrap">
           <canvas id="pc-canvas"></canvas>
+          <span class="pc-spec-badge" id="pc-spec-badge">69 × 94 mm · 815 × 1110 px @ 300 DPI (รวม Bleed 3 mm)</span>
         </div>
         <div class="pc-controls">
           <div class="field-group">
-            <label for="pc-ratio-select">ขนาดภาพ</label>
+            <label for="pc-ratio-select">ขนาดการ์ด</label>
             <select id="pc-ratio-select">
-              <option value="4:5" selected>4:5 — IG / Facebook (1080×1350)</option>
+              <option value="poker-bleed" selected>ไพ่ป๊อก + ตัดตก Bleed 3 mm (69×94 mm · ส่งโรงพิมพ์)</option>
+              <option value="poker">ไพ่ป๊อกขนาดตัดจริง (63×88 mm · 300 DPI)</option>
+              <option value="4:5">4:5 — โพสต์ IG / Facebook (1080×1350)</option>
               <option value="9:16">9:16 — TikTok / Reels / Shorts (1080×1920)</option>
+            </select>
+          </div>
+          <div class="field-group" id="pc-side-group">
+            <label for="pc-side-select">ด้านของไพ่ป๊อก</label>
+            <select id="pc-side-select">
+              <option value="knowledge" selected>หน้าไพ่ความรู้เต็มใบ (เฉลย + สูตร + กับดัก)</option>
+              <option value="front-quiz">หน้าไพ่ทายศัพท์ (ใช้เล่นกับเพื่อน / แฟลชการ์ด)</option>
+              <option value="back">หลังไพ่ StockSpeak Pro (ลายสมมาตร 180°)</option>
             </select>
           </div>
           <div class="field-group">
             <label for="pc-theme-select">ธีมสี</label>
             <select id="pc-theme-select">
-              <option value="emerald" selected>Dark Emerald (พรีเมียมเข้ม)</option>
-              <option value="light">Clean Light (ขาวสะอาดมินิมอล)</option>
-              <option value="gold">Gold CEO (ดำทองเข้ม)</option>
+              <option value="light">Classic Ivory (ขาวงาช้าง · ประหยัดหมึก)</option>
+              <option value="emerald" selected>Dark Emerald (ดำเขียวมรกตหรู)</option>
+              <option value="gold">Gold CEO (ดำทอง Limited)</option>
             </select>
           </div>
-          <button type="button" class="btn btn-primary" id="pc-download-btn">ดาวน์โหลดภาพ PNG</button>
+          <div class="pc-toggles" id="pc-toggles">
+            <label class="pc-check"><input type="checkbox" id="pc-opt-guides" checked /> แสดงเส้นขอบตัด / Safe Zone (เอาออกก่อนส่งโรงพิมพ์)</label>
+            <label class="pc-check"><input type="checkbox" id="pc-opt-number" checked /> แสดงหมายเลขใบ (01/60)</label>
+            <label class="pc-check"><input type="checkbox" id="pc-opt-reading" checked /> แสดงคำอ่านไทย (โหมดทายศัพท์)</label>
+          </div>
+          <button type="button" class="btn btn-primary" id="pc-download-btn">ดาวน์โหลดการ์ด PNG (300 DPI)</button>
+          <p class="pc-print-note">สเปกแนะนำสำหรับสั่งผลิตขาย: กระดาษอาร์ตการ์ด 300–350 แกรม (หรือ Blue/Black Core), เคลือบด้าน + มุมโค้ง 3.2 mm</p>
+        </div>
+      </div>
+
+      <!-- A4 9-Up Print Sheet View -->
+      <div class="modal-body postcard-body hidden" id="pc-a4-pane">
+        <div class="pc-canvas-wrap pc-a4-wrap">
+          <canvas id="pc-a4-canvas"></canvas>
+          <span class="pc-spec-badge" id="pc-a4-spec">A4 210 × 297 mm · 2480 × 3508 px @ 300 DPI · ไพ่ใบละ 63×88 mm</span>
+        </div>
+        <div class="pc-controls">
+          <div class="field-group">
+            <label for="a4-deck-select">ชุดการ์ดที่ต้องการพิมพ์</label>
+            <select id="a4-deck-select">
+              <option value="all" selected>ทั้งเซ็ต 60 ใบ (7 แผ่น A4)</option>
+              <option value="หุ้นไทย & พื้นฐาน">🇹🇭 เฉพาะหุ้นไทย (15 ใบ · 2 แผ่น)</option>
+              <option value="หุ้นนอก & มหภาค">🇺🇸 เฉพาะหุ้นนอก (15 ใบ · 2 แผ่น)</option>
+              <option value="สายเทรด & กราฟ">📊 เฉพาะสายเทรด (15 ใบ · 2 แผ่น)</option>
+              <option value="คริปโต & เหรียญ">🪙 เฉพาะคริปโต (15 ใบ · 2 แผ่น)</option>
+              <option value="bookmarks">เฉพาะคำที่ปักหมุดไว้</option>
+              <option value="studio">เฉพาะคิวสตูดิโอ</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="a4-side-select">ด้านที่พิมพ์บนแผ่นนี้</label>
+            <select id="a4-side-select">
+              <option value="knowledge" selected>หน้าไพ่ความรู้เต็มใบ</option>
+              <option value="front-quiz">หน้าไพ่ทายศัพท์ (เล่นกับเพื่อน)</option>
+              <option value="back">หลังไพ่ StockSpeak Pro (ตรงตำแหน่งทุกใบ)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="a4-theme-select">ธีมสี</label>
+            <select id="a4-theme-select">
+              <option value="light" selected>Classic Ivory (แนะนำสำหรับพิมพ์เอง ประหยัดหมึก)</option>
+              <option value="emerald">Dark Emerald (ดำเขียวมรกตหรู)</option>
+              <option value="gold">Gold CEO (ดำทอง Limited)</option>
+            </select>
+          </div>
+          <div class="a4-pager">
+            <button type="button" class="btn btn-outline btn-sm" id="a4-prev-page">← แผ่นก่อน</button>
+            <strong id="a4-page-label">แผ่น 1 / 7</strong>
+            <button type="button" class="btn btn-outline btn-sm" id="a4-next-page">แผ่นถัดไป →</button>
+          </div>
+          <label class="pc-check"><input type="checkbox" id="a4-mirror-check" /> สลับคอลัมน์ซ้าย-ขวา (สำหรับพิมพ์หลังไพ่แบบ 2 หน้า)</label>
+          <button type="button" class="btn btn-primary" id="a4-print-btn">สั่งพิมพ์แผ่นนี้ 1:1 (A4)</button>
+          <button type="button" class="btn btn-outline" id="a4-download-btn">ดาวน์โหลดแผ่น A4 PNG (300 DPI)</button>
+          <p class="pc-print-note">ตั้งค่าเครื่องพิมพ์เป็น <strong>Scale 100% / Actual Size</strong> (ห้ามกด Fit to Page) แล้ววัดเส้นไม้บรรทัด 50 mm ด้านล่างกระดาษเพื่อตรวจขนาดจริงครับ</p>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { CATEGORIES, TERMS } from './data/terms.js';
 import { QUIZZES } from './data/quizzes.js';
 import { MARKET_CASES } from './data/cases.js';
-import { renderPostCard, downloadCanvasPng } from './post-card.js';
+import { renderPostCard, renderA4DeckSheet, downloadCanvasPng, printA4Canvas } from './post-card.js';
 import {
   initCloudSync,
   signInWithGoogle,
@@ -380,19 +380,130 @@ function renderLeaderboard() {
     .join('');
 }
 
-// ==================== POST CARD PNG MODAL ====================
+// ==================== POKER CARD & A4 PRINT DECK STUDIO ====================
 let activePostCardPayload = null;
-function openPostCardModal(payload) {
-  activePostCardPayload = payload;
-  document.getElementById('postcard-modal').classList.remove('hidden');
-  redrawPostCard();
+let pcMode = 'single'; // 'single' | 'a4'
+let a4Page = 0;
+
+function termToCardPayload(term) {
+  const idx = TERMS.findIndex((t) => t.id === term.id);
+  return {
+    type: 'term',
+    category: term.category,
+    level: term.level,
+    badge: CAT_MAP[term.category]?.shortLabel || term.category,
+    kicker: `${term.category} · ระดับ${term.level}`,
+    title: term.term,
+    fullTitle: term.full,
+    reading: term.reading,
+    subtitle: `${term.full} · อ่านว่า ${term.reading}`,
+    meaning: term.meaning,
+    formula: term.formula,
+    script: term.script,
+    trap: term.trap,
+    cardNumber: idx >= 0 ? idx + 1 : 1,
+    totalCards: TERMS.length,
+  };
 }
+
+function getA4DeckPayloads() {
+  const filter = document.getElementById('a4-deck-select').value;
+  let items = TERMS;
+  if (filter === 'bookmarks') items = TERMS.filter((t) => state.bookmarks.includes(t.id));
+  else if (filter === 'studio') items = state.studioQueue.map((id) => TERM_MAP[id]).filter(Boolean);
+  else if (filter !== 'all') items = TERMS.filter((t) => t.category === filter);
+  return items.map((t) => termToCardPayload(t));
+}
+
+function setPostCardMode(mode) {
+  pcMode = mode;
+  document.querySelectorAll('.pc-mode-tab').forEach((b) => b.classList.toggle('active', b.dataset.pcmode === mode));
+  document.getElementById('pc-single-pane').classList.toggle('hidden', mode !== 'single');
+  document.getElementById('pc-a4-pane').classList.toggle('hidden', mode !== 'a4');
+  if (mode === 'single') redrawPostCard();
+  else redrawA4Sheet();
+}
+
+function openPostCardModal(payload, startMode = 'single') {
+  activePostCardPayload = payload || termToCardPayload(TERMS[0]);
+  document.getElementById('postcard-modal').classList.remove('hidden');
+  setPostCardMode(startMode);
+}
+
 function redrawPostCard() {
   if (!activePostCardPayload) return;
   const canvas = document.getElementById('pc-canvas');
   const ratio = document.getElementById('pc-ratio-select').value;
   const theme = document.getElementById('pc-theme-select').value;
-  renderPostCard(canvas, activePostCardPayload, { ratio, theme });
+  const side = document.getElementById('pc-side-select').value;
+  const showGuides = document.getElementById('pc-opt-guides').checked;
+  const showNumber = document.getElementById('pc-opt-number').checked;
+  const showReading = document.getElementById('pc-opt-reading').checked;
+
+  const isPoker = ratio === 'poker' || ratio === 'poker-bleed';
+  document.getElementById('pc-side-group').classList.toggle('hidden', !isPoker);
+  document.getElementById('pc-toggles').classList.toggle('hidden', !isPoker);
+
+  const dims = renderPostCard(canvas, activePostCardPayload, {
+    ratio,
+    theme,
+    side,
+    showGuides,
+    showNumber,
+    showReading,
+  });
+
+  const specEl = document.getElementById('pc-spec-badge');
+  if (ratio === 'poker-bleed') {
+    specEl.textContent = `${dims.widthMm} × ${dims.heightMm} mm · ${dims.widthPx} × ${dims.heightPx} px @ 300 DPI (ตัดจริง 63×88 mm + Bleed 3 mm)`;
+  } else if (ratio === 'poker') {
+    specEl.textContent = `${dims.widthMm} × ${dims.heightMm} mm · ${dims.widthPx} × ${dims.heightPx} px @ 300 DPI (ขนาดไพ่ป๊อกมาตรฐาน)`;
+  } else {
+    specEl.textContent = `${dims.widthPx} × ${dims.heightPx} px (สำหรับโพสต์โซเชียล)`;
+  }
+}
+
+function redrawA4Sheet() {
+  const payloads = getA4DeckPayloads();
+  const totalPages = Math.max(1, Math.ceil(payloads.length / 9));
+  if (a4Page >= totalPages) a4Page = 0;
+  if (a4Page < 0) a4Page = totalPages - 1;
+
+  const canvas = document.getElementById('pc-a4-canvas');
+  const side = document.getElementById('a4-side-select').value;
+  const theme = document.getElementById('a4-theme-select').value;
+  const mirrorColumns = document.getElementById('a4-mirror-check').checked;
+  const deckSel = document.getElementById('a4-deck-select');
+  const deckName = deckSel.options[deckSel.selectedIndex]?.text || 'ทั้งเซ็ต';
+
+  document.getElementById('a4-page-label').textContent = payloads.length
+    ? `แผ่น ${a4Page + 1} / ${totalPages}`
+    : 'ไม่มีการ์ดในชุดนี้';
+
+  if (!payloads.length) {
+    canvas.width = 900;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#64748b';
+    ctx.font = "700 28px 'Noto Sans Thai', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillText('ยังไม่มีคำศัพท์ในชุดนี้ — เลือกหมวดอื่นหรือปักหมุดก่อนครับ', 450, 215);
+    document.getElementById('pc-a4-spec').textContent = '0 ใบ';
+    return;
+  }
+
+  const res = renderA4DeckSheet(canvas, payloads, {
+    theme,
+    side,
+    showNumber: true,
+    showReading: true,
+    pageIndex: a4Page,
+    pageLabel: `${deckName} · หน้า ${a4Page + 1}/${totalPages}`,
+    mirrorColumns,
+  });
+  document.getElementById('pc-a4-spec').textContent = `A4 210 × 297 mm · ${res.widthPx} × ${res.heightPx} px @ 300 DPI · ${res.count} ใบในหน้านี้ (ใบละ 63×88 mm)`;
 }
 
 // ==================== GLOSSARY ====================
@@ -420,16 +531,7 @@ function renderWordOfDay() {
 }
 
 function openTermPostCard(term) {
-  openPostCardModal({
-    type: 'term',
-    badge: CAT_MAP[term.category]?.shortLabel || term.category,
-    kicker: `${term.category} · ระดับ${term.level}`,
-    title: term.term,
-    subtitle: `${term.full} · อ่านว่า ${term.reading}`,
-    meaning: term.meaning,
-    script: term.script,
-    trap: term.trap,
-  });
+  openPostCardModal(termToCardPayload(term), 'single');
 }
 
 function renderCategoryPills() {
@@ -1872,13 +1974,47 @@ function bindEvents() {
     document.getElementById('teleprompter-modal').classList.add('hidden');
   };
 
-  // Postcard controls
-  document.getElementById('pc-ratio-select').onchange = redrawPostCard;
-  document.getElementById('pc-theme-select').onchange = redrawPostCard;
+  // Poker Card & A4 Print Deck Studio controls
+  document.getElementById('open-deck-print-btn').onclick = () => {
+    a4Page = 0;
+    openPostCardModal(termToCardPayload(TERMS[0]), 'a4');
+  };
+  document.querySelectorAll('.pc-mode-tab').forEach((btn) => {
+    btn.addEventListener('click', () => setPostCardMode(btn.dataset.pcmode));
+  });
+  ['pc-ratio-select', 'pc-side-select', 'pc-theme-select', 'pc-opt-guides', 'pc-opt-number', 'pc-opt-reading'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', redrawPostCard);
+  });
   document.getElementById('pc-download-btn').onclick = () => {
-    const name = (activePostCardPayload?.title || 'stockspeak-card').replace(/[^a-zA-Z0-9ก-๙_-]+/g, '-').slice(0, 32);
-    downloadCanvasPng(document.getElementById('pc-canvas'), `stockspeak-${name}.png`);
-    showToast('ดาวน์โหลดรูปการ์ด PNG แล้ว!');
+    const ratio = document.getElementById('pc-ratio-select').value;
+    const side = document.getElementById('pc-side-select').value;
+    const base = side === 'back' ? 'back' : (activePostCardPayload?.title || 'card').replace(/[^a-zA-Z0-9ก-๙_-]+/g, '-').slice(0, 28);
+    const num = activePostCardPayload?.cardNumber ? `${String(activePostCardPayload.cardNumber).padStart(2, '0')}-` : '';
+    const suffix = ratio === 'poker-bleed' ? '69x94mm-bleed' : ratio === 'poker' ? '63x88mm' : ratio.replace(':', 'x');
+    downloadCanvasPng(document.getElementById('pc-canvas'), `stockspeak-${side === 'back' ? 'deck-' : num}${base}-${suffix}.png`);
+    showToast('ดาวน์โหลดการ์ด PNG ความละเอียด 300 DPI แล้ว!');
+  };
+
+  ['a4-deck-select', 'a4-side-select', 'a4-theme-select', 'a4-mirror-check'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', () => {
+      if (id === 'a4-deck-select') a4Page = 0;
+      if (id === 'a4-side-select' && document.getElementById(id).value === 'back') {
+        document.getElementById('a4-mirror-check').checked = true;
+      }
+      redrawA4Sheet();
+    });
+  });
+  document.getElementById('a4-prev-page').onclick = () => { a4Page -= 1; redrawA4Sheet(); };
+  document.getElementById('a4-next-page').onclick = () => { a4Page += 1; redrawA4Sheet(); };
+  document.getElementById('a4-download-btn').onclick = () => {
+    const side = document.getElementById('a4-side-select').value;
+    const deck = document.getElementById('a4-deck-select').value.replace(/[^a-zA-Z0-9ก-๙_-]+/g, '-').slice(0, 20);
+    downloadCanvasPng(document.getElementById('pc-a4-canvas'), `stockspeak-A4-${deck}-${side}-p${a4Page + 1}.png`);
+    showToast('ดาวน์โหลดแผ่นรวม A4 (300 DPI) แล้ว!');
+  };
+  document.getElementById('a4-print-btn').onclick = () => {
+    const ok = printA4Canvas(document.getElementById('pc-a4-canvas'), `StockSpeak Pro A4 — แผ่น ${a4Page + 1}`);
+    if (!ok) showToast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณากดดาวน์โหลดแผ่น A4 PNG แทน');
   };
 
   // Close modals
