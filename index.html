@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockSpeak Pro — คลังศัพท์ สคริปต์ เคสข่าว ข้อสอบ และเครื่องคิดเลขการลงทุน 4 สาย</title>
+  <meta name="description" content="แพลตฟอร์มเรียนรู้การลงทุน 4 สาย 60 คำศัพท์พร้อมคำอ่านไทย สคริปต์หน้ากล้อง Teleprompter การ์ดโพสต์ PNG เคสข่าวจริงประจำสัปดาห์ ข้อสอบวัดระดับ Lv.1-Lv.6 กระดานอันดับ และเครื่องคิดเลข 8 ตัว" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#glossary" class="brand" id="brand-home" aria-label="StockSpeak Pro หน้าแรก">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+            <polyline points="15 7 21 7 21 13"></polyline>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <h1 class="brand-title">StockSpeak Pro</h1>
+          <span class="brand-sub">หุ้นไทย · หุ้นนอก · สายเทรด · คริปโต</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="เมนูหลัก">
+        <button type="button" data-tab="glossary" class="nav-btn active">คลังศัพท์</button>
+        <button type="button" data-tab="flashcards" class="nav-btn">แฟลชการ์ด</button>
+        <button type="button" data-tab="cases" class="nav-btn">เคสข่าว</button>
+        <button type="button" data-tab="quiz" class="nav-btn">ข้อสอบ</button>
+        <button type="button" data-tab="lab" class="nav-btn">คำนวณ</button>
+        <button type="button" data-tab="studio" class="nav-btn">
+          สตูดิโอ
+          <span class="nav-badge hidden" id="studio-queue-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="cmd-open-btn" title="ค้นหาด่วน (Ctrl+K)" aria-label="ค้นหาด่วน">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดสี">
+          <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <button type="button" class="pill-btn pill-auth" id="auth-btn" title="Sign in with Google เพื่อซิงก์ข้อมูลและขึ้นอันดับ">
+          <span id="auth-btn-text">ซิงก์</span>
+        </button>
+        <button type="button" class="pill-btn pill-level" id="header-level-pill" title="ดูระดับการลงทุน เหรียญตรา และการสำรองข้อมูล">
+          <span class="pill-dot"></span>
+          <span id="header-level-text">Lv.1 มือใหม่</span>
+        </button>
+        <button type="button" class="pill-btn pill-mastered" id="header-mastered-pill" title="ความคืบหน้าการจำคำศัพท์">
+          <span id="header-mastered-count">0/60</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" aria-label="เมนูหลักมือถือ">
+      <button type="button" data-tab="glossary" class="nav-btn active">คลังศัพท์</button>
+      <button type="button" data-tab="flashcards" class="nav-btn">แฟลชการ์ด</button>
+      <button type="button" data-tab="cases" class="nav-btn">เคสข่าว</button>
+      <button type="button" data-tab="quiz" class="nav-btn">ข้อสอบ</button>
+      <button type="button" data-tab="lab" class="nav-btn">คำนวณ</button>
+      <button type="button" data-tab="studio" class="nav-btn">สตูดิโอ <span class="nav-badge hidden" id="studio-queue-badge-mobile">0</span></button>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="container main-content">
+
+    <!-- ==================== TAB 1: GLOSSARY ==================== -->
+    <section id="view-glossary" class="tab-view active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <p class="hero-kicker">คัมภีร์ศัพท์ลงทุน 4 สายครบจบในที่เดียว</p>
+          <h2 class="hero-title">60 ศัพท์ หุ้นไทย · หุ้นนอก · สายเทรด · คริปโต</h2>
+          <p class="hero-desc">
+            แยกชัดเจนไม่สับสนเวลาคุยหรืออัดคลิป มีครบทั้งคำอ่านไทย วิธีดูเร็วๆ <strong>ประโยคเอาไปพูดหน้ากล้อง</strong>
+            เคสข่าวจริงประจำสัปดาห์ การ์ดรูปโพสต์ PNG และโหมด Teleprompter
+          </p>
+          <div class="hero-stats">
+            <div class="mini-stat"><strong id="hero-stat-mastered">0/60</strong><span>จำได้แล้ว</span></div>
+            <div class="mini-stat"><strong id="hero-stat-streak">0 วัน</strong><span>เรียนต่อเนื่อง</span></div>
+            <div class="mini-stat"><strong id="hero-stat-bookmarks">0 คำ</strong><span>ปักหมุดไว้</span></div>
+            <div class="mini-stat"><strong id="hero-stat-daily">0/10</strong><span>เป้าวันนี้</span></div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="hero-start-quiz-btn">ลุยข้อสอบวัดระดับ</button>
+          <button type="button" class="btn btn-ghost-dark" id="hero-open-cases-btn">ฝึกวิเคราะห์เคสข่าว</button>
+          <button type="button" class="btn btn-ghost-dark" id="hero-open-studio-btn">สตูดิโอสคริปต์คลิป</button>
+        </div>
+      </div>
+
+      <!-- Daily Word Spotlight -->
+      <article class="spotlight-card" id="word-of-day-card" aria-label="คำศัพท์แนะนำประจำวัน"></article>
+
+      <!-- Filters -->
+      <div class="panel filter-panel">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <svg class="ico search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="glossary-search" placeholder="ค้นหาศัพท์ เช่น P/E, Ceiling, NVDR, ETF, Fed, Leverage, FDV, Halving, ล้างพอร์ต..." autocomplete="off" />
+            <kbd class="search-kbd">/</kbd>
+          </div>
+          <div class="filter-selects">
+            <select id="glossary-status-filter" aria-label="กรองตามสถานะ">
+              <option value="all">สถานะ: ทั้งหมด</option>
+              <option value="unmastered">ยังจำไม่ได้</option>
+              <option value="mastered">จำได้แล้ว</option>
+              <option value="bookmarked">ที่ปักหมุดไว้</option>
+              <option value="noted">มีโน้ตส่วนตัว</option>
+            </select>
+            <select id="glossary-level-filter" aria-label="กรองตามระดับความยาก">
+              <option value="all">ระดับ: ทั้งหมด</option>
+              <option value="พื้นฐาน">พื้นฐาน</option>
+              <option value="กลาง">กลาง</option>
+              <option value="โปร">โปร</option>
+            </select>
+          </div>
+        </div>
+        <div class="category-pills" id="category-pills"></div>
+      </div>
+
+      <div class="list-meta">
+        <span id="glossary-count-text">แสดง 60 คำศัพท์</span>
+        <div class="list-meta-actions">
+          <button type="button" class="link-btn" id="clear-filters-btn">ล้างตัวกรอง</button>
+          <span class="dot-sep">•</span>
+          <button type="button" class="link-btn" id="open-backup-btn">ซิงก์/สำรองข้อมูล</button>
+          <span class="dot-sep">•</span>
+          <button type="button" class="link-btn link-danger" id="reset-progress-btn">รีเซ็ตสถิติ</button>
+        </div>
+      </div>
+
+      <div id="glossary-grid" class="glossary-grid"></div>
+
+      <div id="glossary-empty" class="empty-state hidden">
+        <p class="empty-title">ไม่พบคำศัพท์ที่ตรงกับเงื่อนไข</p>
+        <p class="empty-desc">ลองล้างคำค้นหาหรือเลือกหมวดหมู่ "ทั้งหมด" ดูนะ</p>
+        <button type="button" class="btn btn-outline" id="empty-reset-filter-btn">แสดงทุกคำศัพท์</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FLASHCARDS ==================== -->
+    <section id="view-flashcards" class="tab-view hidden">
+      <div class="narrow-wrap">
+        <div class="panel flash-toolbar">
+          <div>
+            <h2 class="section-heading">แฟลชการ์ดท่องศัพท์ไว</h2>
+            <p class="section-sub">กดการ์ดหรือ Spacebar เพื่อพลิก · A ฟังเสียง · 1 ยังงง · 2 แม่นแล้ว</p>
+          </div>
+          <div class="toolbar-controls">
+            <select id="flash-filter" aria-label="เลือกชุดแฟลชการ์ด">
+              <option value="all">ทุกคำ (60 คำ)</option>
+              <option value="unmastered">เฉพาะคำที่ยังจำไม่ได้</option>
+              <option value="due">ต้องทบทวนด่วน (SRS)</option>
+              <option value="bookmarked">เฉพาะคำที่ปักหมุด</option>
+              <option value="หุ้นไทย & พื้นฐาน">🇹🇭 หุ้นไทย &amp; พื้นฐาน</option>
+              <option value="หุ้นนอก & มหภาค">🇺🇸 หุ้นนอก &amp; มหภาค</option>
+              <option value="สายเทรด & กราฟ">📊 สายเทรด &amp; กราฟ</option>
+              <option value="คริปโต & เหรียญ">🪙 คริปโต &amp; เหรียญ</option>
+            </select>
+            <button type="button" class="icon-btn" id="flash-direction-btn" title="สลับด้านโจทย์ (ศัพท์ ↔ ความหมาย)">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            </button>
+            <button type="button" class="icon-btn" id="flash-shuffle-btn" title="สลับลำดับการ์ด">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="flash-counter">การ์ดที่ 1 / 60</span>
+            <span id="flash-direction-label">โหมด: ศัพท์ → ความหมาย</span>
+            <span id="flash-status-badge"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="flash-progress-bar"></div></div>
+        </div>
+
+        <div id="flashcard-stage" class="fc-stage">
+          <div id="flashcard-inner" class="fc-inner" tabindex="0" role="button" aria-label="พลิกแฟลชการ์ด">
+            <div class="fc-face fc-front">
+              <div class="fc-top">
+                <span id="fc-front-cat" class="cat-chip">หุ้นไทย &amp; พื้นฐาน</span>
+                <div class="fc-top-right">
+                  <span id="fc-front-level" class="level-chip">พื้นฐาน</span>
+                  <button type="button" class="mini-icon-btn" id="fc-speak-btn" title="ฟังเสียงออกเสียง (A)" aria-label="ฟังเสียงอ่าน">
+                    <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="fc-center">
+                <p id="fc-front-kicker" class="fc-kicker">ลองนึกความหมาย + สคริปต์อธิบายใน 10 วินาที</p>
+                <h3 id="fc-front-term" class="fc-term">P/E Ratio</h3>
+                <p id="fc-front-sub" class="fc-sub">Price-to-Earnings Ratio</p>
+                <div class="fc-read-pill" id="fc-read-wrap">
+                  <span>อ่านว่า</span>
+                  <strong id="fc-front-read">พี-อี เร-โช</strong>
+                </div>
+              </div>
+              <div class="fc-bottom"><span>แตะการ์ด หรือกด Spacebar เพื่อดูเฉลย</span></div>
+            </div>
+
+            <div class="fc-face fc-back">
+              <div class="fc-top">
+                <div>
+                  <span id="fc-back-term" class="fc-back-title">P/E Ratio</span>
+                  <span id="fc-back-read" class="fc-back-read">(พี-อี เร-โช)</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="mini-icon-btn mini-icon-dark" id="fc-post-card-btn" title="สร้างการ์ดรูปโพสต์ PNG">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  </button>
+                  <button type="button" class="mini-icon-btn mini-icon-dark" id="fc-copy-script-btn" title="คัดลอกสคริปต์">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="fc-back-body">
+                <div>
+                  <span class="fc-label">ความหมายเข้าใจง่าย</span>
+                  <p id="fc-back-meaning" class="fc-meaning"></p>
+                </div>
+                <div class="fc-script-box">
+                  <span class="fc-label fc-label-amber">ประโยคเอาไปพูดในคลิป</span>
+                  <p id="fc-back-script"></p>
+                </div>
+                <div class="fc-meta-box"><strong>สูตร/วิธีดู:</strong> <span id="fc-back-formula"></span></div>
+                <div class="fc-meta-box fc-meta-trap"><strong>กับดัก:</strong> <span id="fc-back-trap"></span></div>
+              </div>
+              <div class="fc-bottom fc-bottom-dark"><span>แตะเพื่อพลิกกลับ</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="flashcard-empty" class="empty-state hidden">
+          <p class="empty-title">สุดยอด! ไม่มีคำค้างทบทวนในชุดนี้แล้ว</p>
+          <p class="empty-desc">ลองสลับไปดู "ทุกคำ" เพื่อซ้อมความจำ หรือไปลุยข้อสอบวัดระดับเลย</p>
+          <button type="button" class="btn btn-primary" id="fc-empty-all-btn">ดูทุกคำศัพท์</button>
+        </div>
+
+        <div id="flashcard-controls" class="fc-controls">
+          <button type="button" class="btn btn-outline" id="fc-prev-btn">← ก่อนหน้า</button>
+          <div class="fc-grade-btns">
+            <button type="button" class="btn btn-danger-soft" id="fc-need-review-btn">ยังงงอยู่ (1)</button>
+            <button type="button" class="btn btn-success" id="fc-mastered-btn">แม่นแล้ว! (2)</button>
+          </div>
+          <button type="button" class="btn btn-outline" id="fc-next-btn">ถัดไป →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WEEKLY MARKET CASES ==================== -->
+    <section id="view-cases" class="tab-view hidden">
+      <div class="medium-wrap">
+        <div class="panel cases-hero">
+          <div>
+            <p class="studio-kicker">ฝึกคิดจากสถานการณ์ตลาดจริง · 4 เคสครบทุกสาย</p>
+            <h2 class="section-heading">เคสข่าวประจำสัปดาห์ &amp; มินิควิซวิเคราะห์</h2>
+            <p class="section-sub">อ่านข่าวจริง ดูเช็กลิสต์ตัวเลขที่ต้องเช็ก แล้วลองตอบมินิควิซ 3 ข้อต่อเคสเพื่อรับโบนัส +60 XP</p>
+          </div>
+          <span class="level-chip" id="cases-progress-chip">ผ่านแล้ว 0/4 เคส</span>
+        </div>
+
+        <div id="cases-list" class="cases-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: QUIZ & LEADERBOARD ==================== -->
+    <section id="view-quiz" class="tab-view hidden">
+      <div class="medium-wrap">
+        <!-- Investor Profile Card -->
+        <div class="profile-card" id="investor-profile-card">
+          <div class="profile-top">
+            <div class="profile-identity">
+              <div class="level-emblem" id="prof-lv-badge">Lv.1</div>
+              <div>
+                <p class="profile-kicker">เส้นทางวัดระดับการลงทุน · Lv.1 → Lv.6</p>
+                <h2 class="profile-title" id="prof-lv-title">มือใหม่หัดเปิดพอร์ต</h2>
+              </div>
+            </div>
+            <div class="profile-xp">
+              <div class="xp-line">
+                <strong id="prof-xp-text">0 XP</strong>
+                <span id="prof-xp-next">อีก 200 XP ขึ้น Lv.2</span>
+              </div>
+              <div class="xp-track"><div class="xp-fill" id="prof-xp-bar"></div></div>
+              <span class="profile-meta" id="prof-pass-meta">ทำข้อสอบแล้ว 0 ครั้ง · แม่นยำเฉลี่ย -%</span>
+            </div>
+          </div>
+          <div class="pillar-grid" id="prof-pillar-grid"></div>
+        </div>
+
+        <!-- Quiz Setup -->
+        <div id="quiz-setup" class="panel quiz-setup-panel">
+          <div class="quiz-setup-head">
+            <h2 class="section-heading">เลือกโหมดทดสอบเพื่ออัปเลเวล</h2>
+            <p class="section-sub">คลังข้อสอบสถานการณ์จริง 44 ข้อ (สายละ 11 ข้อ) ตอบถูกติดกันรับโบนัส Combo XP</p>
+          </div>
+
+          <div class="mode-grid" id="quiz-mode-grid">
+            <button type="button" class="mode-card active" data-mode="quick5">
+              <span class="mode-tag">วอร์มอัป</span>
+              <strong>ด่วน 5 ข้อ</strong>
+              <span>สุ่ม 4 สาย จบไวใน 1 นาที</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="standard10">
+              <span class="mode-tag">แนะนำ</span>
+              <strong>มาตรฐาน 10 ข้อ</strong>
+              <span>วัดระดับครบทุกด้านประจำวัน</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="pro20">
+              <span class="mode-tag">ท้าทาย</span>
+              <strong>จัดเต็ม 20 ข้อ</strong>
+              <span>ไต่ XP เร็วแบบเน้นๆ</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="boss44">
+              <span class="mode-tag mode-tag-gold">Boss Exam</span>
+              <strong>สอบโหด 44 ข้อ</strong>
+              <span>ครบทุกข้อ ชิงระดับ CEO Mindset</span>
+            </button>
+          </div>
+
+          <div class="quiz-filter-row">
+            <div class="field-group">
+              <label for="quiz-category-select">เจาะจงหมวดหมู่</label>
+              <select id="quiz-category-select">
+                <option value="all">รวมทั้ง 4 สาย</option>
+                <option value="หุ้นไทย & พื้นฐาน">🇹🇭 หุ้นไทย &amp; พื้นฐาน (11 ข้อ)</option>
+                <option value="หุ้นนอก & มหภาค">🇺🇸 หุ้นนอก &amp; มหภาค (11 ข้อ)</option>
+                <option value="สายเทรด & กราฟ">📊 สายเทรด &amp; กราฟ (11 ข้อ)</option>
+                <option value="คริปโต & เหรียญ">🪙 คริปโต &amp; เหรียญ (11 ข้อ)</option>
+                <option value="wrong" id="wrong-option-label">ซ่อมข้อที่เคยตอบผิด (0)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="quiz-level-select">ระดับความยาก</label>
+              <select id="quiz-level-select">
+                <option value="all">ทุกระดับ</option>
+                <option value="พื้นฐาน">พื้นฐาน</option>
+                <option value="กลาง">กลาง</option>
+                <option value="โปร">โปร</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quiz-start-row">
+            <button type="button" class="btn btn-primary btn-lg" id="start-quiz-btn">เริ่มทำข้อสอบเลย</button>
+            <button type="button" class="btn btn-outline btn-lg" id="open-achievements-btn">ดูเหรียญตรา &amp; ซิงก์ข้อมูล</button>
+          </div>
+        </div>
+
+        <!-- Quiz Active -->
+        <div id="quiz-active" class="panel quiz-active-panel hidden">
+          <div class="quiz-hud">
+            <div class="hud-left">
+              <span class="cat-chip" id="quiz-q-cat">หมวด</span>
+              <span class="level-chip" id="quiz-q-level">พื้นฐาน</span>
+              <span class="combo-chip hidden" id="quiz-combo-chip">Combo ×2</span>
+            </div>
+            <div class="hud-right">
+              <span id="quiz-q-counter">ข้อ 1 / 10</span>
+              <button type="button" class="link-btn link-danger" id="quiz-quit-btn">ออก</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="quiz-progress-bar"></div></div>
+
+          <h3 class="quiz-question" id="quiz-question-text"></h3>
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <div class="quiz-feedback hidden" id="quiz-feedback">
+            <div class="feedback-head" id="quiz-feedback-title"></div>
+            <p id="quiz-feedback-exp"></p>
+            <button type="button" class="link-btn" id="quiz-jump-term-btn">เปิดดูคำศัพท์ &amp; สคริปต์คำนี้ →</button>
+          </div>
+
+          <div class="quiz-footer">
+            <span class="quiz-live-score" id="quiz-live-score">ถูก 0 ข้อ</span>
+            <button type="button" class="btn btn-primary hidden" id="quiz-next-btn">ข้อถัดไป →</button>
+          </div>
+        </div>
+
+        <!-- Quiz Result -->
+        <div id="quiz-result" class="panel quiz-result-panel hidden">
+          <div class="result-hero">
+            <p class="hero-kicker">สรุปผลการทดสอบ</p>
+            <div class="result-score" id="result-score">8/10</div>
+            <p class="result-grade" id="result-grade-text">เยี่ยมมาก! จับหลักการลงทุนได้แม่นยำ</p>
+            <div class="result-badges">
+              <span class="result-pill" id="result-xp-earned">+145 XP</span>
+              <span class="result-pill" id="result-accuracy">แม่นยำ 80%</span>
+              <span class="result-pill" id="result-best-combo">Combo สูงสุด ×4</span>
+            </div>
+          </div>
+
+          <div class="result-breakdown" id="result-breakdown"></div>
+          <div class="result-review hidden" id="result-wrong-review">
+            <h3 class="sub-heading">ทบทวนข้อที่พลาด</h3>
+            <div id="result-wrong-list" class="wrong-list"></div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="result-retry-btn">ทำอีกรอบ</button>
+            <button type="button" class="btn btn-outline hidden" id="result-practice-wrong-btn">ซ่อมเฉพาะข้อที่พลาด</button>
+            <button type="button" class="btn btn-outline" id="result-card-btn">สร้างรูปการ์ดผลสอบ PNG</button>
+            <button type="button" class="btn btn-outline" id="result-share-btn">คัดลอกข้อความแชร์</button>
+            <button type="button" class="btn btn-outline" id="result-back-btn">กลับหน้าตั้งค่า</button>
+          </div>
+        </div>
+
+        <!-- Leaderboard & History Split -->
+        <div class="dual-panel-grid">
+          <div class="panel history-panel" id="leaderboard-panel">
+            <div class="panel-head-inline">
+              <h3 class="sub-heading">กระดานอันดับ (Leaderboard)</h3>
+              <button type="button" class="link-btn" id="lb-signin-btn">Sign in with Google</button>
+            </div>
+            <div id="leaderboard-list" class="history-list"></div>
+          </div>
+
+          <div class="panel history-panel" id="quiz-history-panel">
+            <div class="panel-head-inline">
+              <h3 class="sub-heading">ประวัติการสอบล่าสุด</h3>
+              <button type="button" class="link-btn" id="view-all-badges-btn">ดูเหรียญตรา</button>
+            </div>
+            <div id="quiz-history-list" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: LAB CALCULATORS (8 TOOLS) ==================== -->
+    <section id="view-lab" class="tab-view hidden">
+      <div class="lab-header">
+        <div>
+          <h2 class="section-heading">ห้องทดลองคำนวณการลงทุน 8 เครื่องมือ</h2>
+          <p class="section-sub">ครอบคลุมหุ้นไทย ภาษีปันผล หุ้นนอก ค่าเงิน DR สายเทรด ดอกเบี้ยทบต้น และคริปโต Tokenomics</p>
+        </div>
+      </div>
+
+      <div class="lab-tabs" id="lab-tabs">
+        <button type="button" class="lab-tab active" data-calc="pe">1. P/E &amp; คืนทุน</button>
+        <button type="button" class="lab-tab" data-calc="liq">2. Leverage ล้างพอร์ต</button>
+        <button type="button" class="lab-tab" data-calc="pos">3. Position Size &amp; R:R</button>
+        <button type="button" class="lab-tab" data-calc="dca">4. DCA ทบต้น</button>
+        <button type="button" class="lab-tab" data-calc="fdv">5. FDV คริปโต</button>
+        <button type="button" class="lab-tab" data-calc="tax">6. เครดิตภาษีปันผล</button>
+        <button type="button" class="lab-tab" data-calc="fx">7. FX Impact หุ้นนอก</button>
+        <button type="button" class="lab-tab" data-calc="dr">8. DR vs ซื้อตรง</button>
+      </div>
+
+      <!-- Calc 1: P/E -->
+      <div class="panel calc-panel active" id="calc-pe">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">P/E Ratio &amp; ระยะเวลาคืนทุน</h3>
+            <p class="calc-desc">เทียบ Earnings Yield กับดอกเบี้ยฝาก/พันธบัตร เพื่อเช็กว่าราคาหุ้นคุ้มเสี่ยงแค่ไหน</p>
+            <div class="slider-field">
+              <div class="slider-label"><span>ราคาหุ้น (บาท/ดอลลาร์)</span><strong id="pe-price-val">100</strong></div>
+              <input type="range" id="pe-price" min="1" max="1000" step="1" value="100" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>กำไรสุทธิต่อหุ้น (EPS)</span><strong id="pe-eps-val">8.00</strong></div>
+              <input type="range" id="pe-eps" min="0.5" max="100" step="0.5" value="8" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>อัตราโตของกำไรคาดการณ์ (%/ปี)</span><strong id="pe-growth-val">10%</strong></div>
+              <input type="range" id="pe-growth" min="0" max="60" step="1" value="10" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>ผลตอบแทนพันธบัตร/ดอกเบี้ยอ้างอิง (%)</span><strong id="pe-bond-val">3.5%</strong></div>
+              <input type="range" id="pe-bond" min="0.5" max="8" step="0.25" value="3.5" />
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">ค่า P/E Ratio</span>
+              <strong class="metric-big" id="pe-out-ratio">12.5 เท่า</strong>
+              <span class="metric-verdict" id="pe-out-verdict">ราคาน่าสนใจ</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>ระยะคืนทุน (กำไรคงที่)</span><strong id="pe-out-payback">12.5 ปี</strong></div>
+              <div class="metric-box"><span>Earnings Yield (1/PE)</span><strong id="pe-out-yield">8.0%</strong></div>
+              <div class="metric-box"><span>PEG Ratio (PE ÷ Growth)</span><strong id="pe-out-peg">1.25</strong></div>
+              <div class="metric-box"><span>ส่วนต่างเทียบพันธบัตร</span><strong id="pe-out-spread">+4.5%</strong></div>
+            </div>
+            <div class="calc-callout" id="pe-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 2: Liquidation -->
+      <div class="panel calc-panel hidden" id="calc-liq">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">จำลอง Leverage &amp; จุดล้างพอร์ต</h3>
+            <p class="calc-desc">ดูระยะหายใจก่อนโดนบังคับปิดสถานะ (Isolated Margin คร่าวๆ เผื่อ Maintenance Margin 0.5%)</p>
+            <div class="segmented" id="liq-side-group">
+              <button type="button" class="seg-btn active" data-side="long">Long (แทงขึ้น)</button>
+              <button type="button" class="seg-btn" data-side="short">Short (แทงลง)</button>
+            </div>
+            <div class="number-row">
+              <div class="field-group"><label for="liq-margin">เงิน Margin ที่วาง ($)</label><input type="number" id="liq-margin" value="500" min="10" step="10" /></div>
+              <div class="field-group"><label for="liq-entry">ราคาเข้า Entry ($)</label><input type="number" id="liq-entry" value="100" min="0.01" step="1" /></div>
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>Leverage (อัตราทด)</span><strong id="liq-lev-val">10x</strong></div>
+              <input type="range" id="liq-lev" min="1" max="100" step="1" value="10" />
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">ราคาโดนล้างพอร์ตโดยประมาณ</span>
+              <strong class="metric-big" id="liq-out-price">$90.50</strong>
+              <span class="metric-verdict" id="liq-out-risk">ความเสี่ยงปานกลาง</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>มูลค่าออเดอร์คุมจริง</span><strong id="liq-out-size">$5,000</strong></div>
+              <div class="metric-box"><span>ราคาเหวี่ยงได้สูงสุด</span><strong id="liq-out-pct">-9.50%</strong></div>
+            </div>
+            <div class="risk-meter">
+              <div class="risk-meter-track"><div class="risk-meter-fill" id="liq-meter-fill"></div></div>
+              <div class="risk-meter-labels"><span>ปลอดภัย (1-3x)</span><span>ระวัง (5-15x)</span><span>อันตรายมาก (20x+)</span></div>
+            </div>
+            <div class="calc-callout" id="liq-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 3: Position Sizing & R:R -->
+      <div class="panel calc-panel hidden" id="calc-pos">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">Position Sizing &amp; Risk/Reward (R:R)</h3>
+            <p class="calc-desc">คำนวณขนาดไม้เทรดให้พอร์ตอยู่รอด แม้แพ้ติดกันหลายไม้</p>
+            <div class="number-row">
+              <div class="field-group"><label for="pos-capital">ทุนพอร์ตรวม (บาท / $)</label><input type="number" id="pos-capital" value="100000" min="100" step="1000" /></div>
+              <div class="field-group"><label for="pos-risk">ความเสี่ยงต่อไม้ (%)</label><input type="number" id="pos-risk" value="1" min="0.1" max="10" step="0.25" /></div>
+            </div>
+            <div class="number-row-3">
+              <div class="field-group"><label for="pos-entry">ราคาเข้า</label><input type="number" id="pos-entry" value="100" min="0.001" step="1" /></div>
+              <div class="field-group"><label for="pos-sl">Stop Loss</label><input type="number" id="pos-sl" value="95" min="0.001" step="1" /></div>
+              <div class="field-group"><label for="pos-tp">Take Profit</label><input type="number" id="pos-tp" value="115" min="0.001" step="1" /></div>
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">จำนวนหน่วยที่ควรซื้อ / เปิด</span>
+              <strong class="metric-big" id="pos-out-units">200 หน่วย</strong>
+              <span class="metric-verdict" id="pos-out-rr-badge">R:R 1 : 3.00</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>ขาดทุนสูงสุดถ้าโดน SL</span><strong id="pos-out-loss">1,000</strong></div>
+              <div class="metric-box"><span>กำไรเป้าหมายเมื่อชน TP</span><strong id="pos-out-gain">3,000</strong></div>
+              <div class="metric-box"><span>ใช้เงินเปิดไม้นี้</span><strong id="pos-out-notional">20,000</strong></div>
+              <div class="metric-box"><span>Win Rate จุดคุ้มทุน</span><strong id="pos-out-breakeven">25.0%</strong></div>
+            </div>
+            <div class="calc-callout" id="pos-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 4: DCA Compound -->
+      <div class="panel calc-panel hidden" id="calc-dca">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">DCA &amp; ดอกเบี้ยทบต้น</h3>
+            <p class="calc-desc">จำลองเงินสะสมเมื่อลงทุนอย่างมีวินัยในระยะยาว เทียบเงินต้นกับกำไรทบต้น</p>
+            <div class="slider-field">
+              <div class="slider-label"><span>เงินก้อนเริ่มต้น (บาท)</span><strong id="dca-init-val">50,000</strong></div>
+              <input type="range" id="dca-init" min="0" max="1000000" step="10000" value="50000" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>ลงทุนเพิ่มต่อเดือน (บาท)</span><strong id="dca-monthly-val">5,000</strong></div>
+              <input type="range" id="dca-monthly" min="500" max="50000" step="500" value="5000" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>ผลตอบแทนเฉลี่ยคาดการณ์ (%/ปี)</span><strong id="dca-rate-val">9%</strong></div>
+              <input type="range" id="dca-rate" min="1" max="20" step="0.5" value="9" />
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>ระยะเวลาลงทุน (ปี)</span><strong id="dca-years-val">15 ปี</strong></div>
+              <input type="range" id="dca-years" min="1" max="40" step="1" value="15" />
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">มูลค่าพอร์ตปลายทาง</span>
+              <strong class="metric-big" id="dca-out-total">฿2,098,121</strong>
+              <span class="metric-verdict" id="dca-out-mult">โตขึ้น 2.21 เท่าของเงินต้น</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>เงินต้นที่ใส่รวม</span><strong id="dca-out-principal">฿950,000</strong></div>
+              <div class="metric-box"><span>กำไรจากดอกเบี้ยทบต้น</span><strong id="dca-out-profit">฿1,148,121</strong></div>
+            </div>
+            <div class="dca-chart-wrap" id="dca-chart" aria-label="กราฟเติบโตของพอร์ต DCA"></div>
+            <div class="chart-legend">
+              <span><i class="legend-dot dot-principal"></i>เงินต้นสะสม</span>
+              <span><i class="legend-dot dot-profit"></i>กำไรทบต้น</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 5: Crypto FDV -->
+      <div class="panel calc-panel hidden" id="calc-fdv">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">Market Cap vs FDV (เช็กกับดักเหรียญใหม่)</h3>
+            <p class="calc-desc">ตรวจสอบสัดส่วนเหรียญที่ปล่อยเข้าตลาดแล้วกับแรงกดดันจากเหรียญที่รอปลดล็อก</p>
+            <div class="number-row">
+              <div class="field-group"><label for="fdv-price">ราคาเหรียญปัจจุบัน ($)</label><input type="number" id="fdv-price" value="2.50" min="0.0001" step="0.1" /></div>
+              <div class="field-group"><label for="fdv-circ">Circulating Supply (ล้าน)</label><input type="number" id="fdv-circ" value="150" min="1" step="10" /></div>
+            </div>
+            <div class="field-group"><label for="fdv-max">Max / Total Supply (ล้าน)</label><input type="number" id="fdv-max" value="1000" min="1" step="50" /></div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">FDV (มูลค่าหากปล่อยครบ 100%)</span>
+              <strong class="metric-big" id="fdv-out-fdv">$2.50B</strong>
+              <span class="metric-verdict" id="fdv-out-badge">Low Float — ระวังแรงเทปลดล็อก</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>Market Cap ปัจจุบัน</span><strong id="fdv-out-mcap">$375M</strong></div>
+              <div class="metric-box"><span>ปล่อยเข้าตลาดแล้ว</span><strong id="fdv-out-float">15.0%</strong></div>
+            </div>
+            <div class="risk-meter">
+              <div class="risk-meter-track"><div class="risk-meter-fill" id="fdv-meter-fill"></div></div>
+              <div class="risk-meter-labels"><span>ปล่อยมาแล้ว</span><span>รอปลดล็อกในอนาคต</span></div>
+            </div>
+            <div class="calc-callout" id="fdv-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 6: Thai Dividend Tax Credit -->
+      <div class="panel calc-panel hidden" id="calc-tax">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">เครดิตภาษีเงินปันผลหุ้นไทย (ม.47 ทวิ)</h3>
+            <p class="calc-desc">เทียบชัดๆ ระหว่างยอมหัก Final Tax 10% กับการนำไปยื่นขอเครดิตภาษีคืนสิ้นปี</p>
+            <div class="field-group"><label for="tax-div">เงินปันผลก่อนหักภาษี (บาท)</label><input type="number" id="tax-div" value="50000" min="100" step="1000" /></div>
+            <div class="number-row">
+              <div class="field-group">
+                <label for="tax-corp">อัตราภาษีนิติบุคคลบริษัท</label>
+                <select id="tax-corp">
+                  <option value="20" selected>20% (อัตราปกติส่วนใหญ่)</option>
+                  <option value="23">23%</option>
+                  <option value="25">25%</option>
+                  <option value="30">30%</option>
+                  <option value="0">0% (ได้รับสิทธิ BOI ขอเครดิตไม่ได้)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="tax-bracket">ฐานภาษีเงินได้ของคุณ (%)</label>
+                <select id="tax-bracket">
+                  <option value="0">0% (ยกเว้นภาษี)</option>
+                  <option value="5">5%</option>
+                  <option value="10" selected>10%</option>
+                  <option value="15">15%</option>
+                  <option value="20">20%</option>
+                  <option value="25">25%</option>
+                  <option value="30">30%</option>
+                  <option value="35">35%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">ผลต่างเมื่อเลือกขอเครดิตภาษี</span>
+              <strong class="metric-big" id="tax-out-diff">+฿11,250</strong>
+              <span class="metric-verdict" id="tax-out-verdict">คุ้มกว่า! แนะนำยื่นขอคืน</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>ภาษีหัก ณ ที่จ่าย (10%)</span><strong id="tax-out-wht">฿5,000</strong></div>
+              <div class="metric-box"><span>เครดิตภาษีที่ได้บวกกลับ</span><strong id="tax-out-credit">฿12,500</strong></div>
+              <div class="metric-box"><span>รายได้พึงประเมินรวม</span><strong id="tax-out-gross">฿62,500</strong></div>
+              <div class="metric-box"><span>ภาษีจริงตามฐานคุณ</span><strong id="tax-out-actual">฿6,250</strong></div>
+            </div>
+            <div class="calc-callout" id="tax-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 7: FX Impact -->
+      <div class="panel calc-panel hidden" id="calc-fx">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">FX Impact — ผลกระทบค่าเงินหุ้นนอก</h3>
+            <p class="calc-desc">ดูผลตอบแทนจริงเป็นเงินบาทหลังรวมค่าเงิน USD/THB แข็งหรืออ่อน</p>
+            <div class="slider-field">
+              <div class="slider-label"><span>ผลตอบแทนหุ้นในรูป USD (%)</span><strong id="fx-ret-val">+12%</strong></div>
+              <input type="range" id="fx-ret" min="-50" max="100" step="1" value="12" />
+            </div>
+            <div class="number-row">
+              <div class="field-group"><label for="fx-buy">ค่าเงินตอนซื้อ (บาท/$)</label><input type="number" id="fx-buy" value="36.00" min="20" max="60" step="0.25" /></div>
+              <div class="field-group"><label for="fx-sell">ค่าเงินตอนขาย (บาท/$)</label><input type="number" id="fx-sell" value="33.50" min="20" max="60" step="0.25" /></div>
+            </div>
+            <div class="field-group"><label for="fx-thb">เงินต้นลงทุน (บาท)</label><input type="number" id="fx-thb" value="100000" min="1000" step="5000" /></div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">ผลตอบแทนแท้จริง (เป็นเงินบาท)</span>
+              <strong class="metric-big" id="fx-out-thb-ret">+4.22%</strong>
+              <span class="metric-verdict" id="fx-out-badge">บาทแข็งกดกำไรลง -7.78%</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>มูลค่าปลายทาง (บาท)</span><strong id="fx-out-final">฿104,222</strong></div>
+              <div class="metric-box"><span>การเปลี่ยนแปลงค่าเงิน</span><strong id="fx-out-move">-6.94%</strong></div>
+            </div>
+            <div class="calc-callout" id="fx-callout"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calc 8: DR vs Direct Stock -->
+      <div class="panel calc-panel hidden" id="calc-dr">
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <h3 class="calc-title">เปรียบเทียบ DR ไทย vs ซื้อหุ้นนอกตรง</h3>
+            <p class="calc-desc">เทียบต้นทุนรวมขาเข้า+ออก ระหว่างซื้อ DR บนกระดานไทยกับโอนเงินไปซื้อหุ้นตรง</p>
+            <div class="field-group"><label for="dr-amount">เงินลงทุนรอบนี้ (บาท)</label><input type="number" id="dr-amount" value="50000" min="1000" step="5000" /></div>
+            <div class="number-row">
+              <div class="field-group"><label for="dr-comm">ค่าคอมฯ+Spread DR (%/รอบ)</label><input type="number" id="dr-comm" value="0.35" min="0" max="3" step="0.05" /></div>
+              <div class="field-group"><label for="dr-wire">ค่าโอน+แลก FX หุ้นตรง (บาท/รอบ)</label><input type="number" id="dr-wire" value="450" min="0" max="3000" step="50" /></div>
+            </div>
+            <div class="slider-field">
+              <div class="slider-label"><span>FX Spread + คอมฯหุ้นตรง (%/รอบ)</span><strong id="dr-fx-val">0.45%</strong></div>
+              <input type="range" id="dr-fx" min="0.05" max="2.0" step="0.05" value="0.45" />
+            </div>
+          </div>
+          <div class="calc-outputs">
+            <div class="metric-hero">
+              <span class="metric-label">ทางเลือกที่ประหยัดกว่าในรอบนี้</span>
+              <strong class="metric-big" id="dr-out-winner">DR ไทยคุ้มกว่า</strong>
+              <span class="metric-verdict" id="dr-out-save">ประหยัดต้นทุน ~฿500</span>
+            </div>
+            <div class="metric-grid-2">
+              <div class="metric-box"><span>ต้นทุนรวม DR (ไป-กลับ)</span><strong id="dr-out-dr-cost">฿350</strong></div>
+              <div class="metric-box"><span>ต้นทุนรวมหุ้นตรง (ไป-กลับ)</span><strong id="dr-out-direct-cost">฿1,350</strong></div>
+            </div>
+            <div class="calc-callout" id="dr-callout"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CREATOR STUDIO & SCRIPT COACH ==================== -->
+    <section id="view-studio" class="tab-view hidden">
+      <div class="medium-wrap">
+        <div class="panel studio-hero">
+          <div>
+            <p class="studio-kicker">สำหรับสายทำคอนเทนต์ TikTok · Reels · YouTube Shorts</p>
+            <h2 class="section-heading">สตูดิโอสคริปต์, Script Coach &amp; Teleprompter</h2>
+            <p class="section-sub">จัดคิวคำศัพท์ ปรับจังหวะสคริปต์เป็น 30/45/60 วินาที สร้างรูปการ์ดโพสต์ PNG หรือเปิด Teleprompter ถ่ายคลิปได้เลย</p>
+          </div>
+          <div class="studio-hero-actions">
+            <button type="button" class="btn btn-outline" id="studio-autofill-btn">สุ่มจัดชุด 3 คำ</button>
+            <button type="button" class="btn btn-outline" id="studio-quiz-queue-btn">สร้างควิซจากคิวนี้</button>
+            <button type="button" class="btn btn-primary" id="studio-launch-prompter-btn">เปิด Teleprompter</button>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="panel" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="panel-head-inline" style="margin-bottom:0;">
+              <h3 class="sub-heading">คิวคำศัพท์ (<span id="studio-count">0</span>)</h3>
+              <button type="button" class="link-btn link-danger" id="studio-clear-btn">ล้างคิว</button>
+            </div>
+            <div id="studio-queue-list" class="studio-queue-list"></div>
+
+            <div class="coach-box">
+              <div class="panel-head-inline" style="margin-bottom:6px;">
+                <h4 style="margin:0;font-size:13.5px;">Script Coach (ตรวจโครงสร้าง)</h4>
+                <span class="level-chip" id="coach-score-chip">0/4 องค์ประกอบ</span>
+              </div>
+              <div id="coach-checklist" class="coach-checks"></div>
+              <div class="coach-buttons">
+                <button type="button" class="btn btn-outline btn-sm" data-pace="30">ย่อสไตล์ 30 วิ</button>
+                <button type="button" class="btn btn-outline btn-sm" data-pace="45">พอดี 45 วิ</button>
+                <button type="button" class="btn btn-outline btn-sm" data-pace="60">จัดเต็ม 60 วิ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head-inline">
+              <h3 class="sub-heading">สคริปต์พร้อมอัดคลิป</h3>
+              <span class="level-chip" id="studio-duration-est">~0 วินาที</span>
+            </div>
+            <div class="field-group" style="margin-bottom:10px;">
+              <label for="studio-hook-select">เลือกสไตล์เปิดคลิป (Hook)</label>
+              <select id="studio-hook-select">
+                <option value="mistake">สายเตือนพลาด: "มือใหม่ลงทุนพลาดเรื่องนี้กันเยอะมาก..."</option>
+                <option value="fast">สายสรุปไว: "สรุปศัพท์ลงทุนที่ต้องรู้ก่อนเสียเงินจริงใน 60 วิ!"</option>
+                <option value="story">สายคุยกับเพื่อน: "ถ้าวันนี้เพื่อนถามคุณว่าคำนี้แปลว่าอะไร ตอบแบบนี้เลย..."</option>
+              </select>
+            </div>
+            <textarea id="studio-script-output" class="script-textarea" rows="12" aria-label="สคริปต์คลิปพร้อมคัดลอก"></textarea>
+            <div class="studio-out-actions">
+              <button type="button" class="btn btn-primary" id="studio-copy-btn">คัดลอกสคริปต์</button>
+              <button type="button" class="btn btn-outline" id="studio-post-card-btn">สร้างรูปการ์ดโพสต์ PNG</button>
+              <button type="button" class="btn btn-outline" id="studio-speak-btn">ฟังเสียงซ้อมอ่าน</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>StockSpeak Pro</strong> — สร้างขึ้นเพื่อการเรียนรู้คำศัพท์และบริหารความเสี่ยงการลงทุน ไม่ใช่คำแนะนำการซื้อขายหลักทรัพย์หรือคริปโต</p>
+      <p class="footer-note">รองรับซิงก์ข้ามเครื่องด้วย Google Sign-In · กด <kbd>Ctrl+K</kbd> เพื่อค้นหาด่วน</p>
+    </div>
+  </footer>
+
+  <!-- ==================== TELEPROMPTER OVERLAY ==================== -->
+  <div class="teleprompter-overlay hidden" id="teleprompter-modal" role="dialog" aria-modal="true" aria-label="โหมด Teleprompter">
+    <div class="tp-bar">
+      <div class="tp-controls">
+        <button type="button" class="btn btn-primary btn-sm" id="tp-play-btn">เล่น</button>
+        <label class="tp-slider">ความเร็ว <input type="range" id="tp-speed" min="1" max="10" value="3" /></label>
+        <label class="tp-slider">ขนาด <input type="range" id="tp-fontsize" min="22" max="54" value="34" /></label>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="tp-mirror-btn">กระจกกลับด้าน</button>
+      </div>
+      <div class="tp-right">
+        <span class="tp-timer" id="tp-timer">00:00</span>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="tp-reset-btn">เริ่มใหม่</button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="tp-close-btn">ปิด</button>
+      </div>
+    </div>
+    <div class="tp-viewport" id="tp-viewport">
+      <div class="tp-guide-line" aria-hidden="true"></div>
+      <div class="tp-content" id="tp-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TERM DETAIL / NOTE MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="term-modal" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="cat-chip" id="tm-cat">หมวด</span>
+          <h3 id="term-modal-title" class="modal-title">P/E Ratio</h3>
+          <p id="tm-sub" class="modal-sub"></p>
+        </div>
+        <button type="button" class="icon-btn" id="tm-close-btn" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="modal-body" id="tm-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== POST CARD PNG GENERATOR MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="postcard-modal" role="dialog" aria-modal="true" aria-label="สร้างรูปการ์ดโพสต์ PNG">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">ส่งออกภาพคมชัดสำหรับ TikTok / IG / Reels / X</p>
+          <h3 class="modal-title">สร้างรูปการ์ดโพสต์ PNG</h3>
+        </div>
+        <button type="button" class="icon-btn" id="pc-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body postcard-body">
+        <div class="pc-canvas-wrap">
+          <canvas id="pc-canvas"></canvas>
+        </div>
+        <div class="pc-controls">
+          <div class="field-group">
+            <label for="pc-ratio-select">ขนาดภาพ</label>
+            <select id="pc-ratio-select">
+              <option value="4:5" selected>4:5 — IG / Facebook (1080×1350)</option>
+              <option value="9:16">9:16 — TikTok / Reels / Shorts (1080×1920)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="pc-theme-select">ธีมสี</label>
+            <select id="pc-theme-select">
+              <option value="emerald" selected>Dark Emerald (พรีเมียมเข้ม)</option>
+              <option value="light">Clean Light (ขาวสะอาดมินิมอล)</option>
+              <option value="gold">Gold CEO (ดำทองเข้ม)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="pc-download-btn">ดาวน์โหลดภาพ PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASE QUIZ MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="case-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="cat-chip" id="cm-badge">เคสข่าว</span>
+          <h3 id="cm-title" class="modal-title"></h3>
+        </div>
+        <button type="button" class="icon-btn" id="cm-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" id="cm-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE ==================== -->
+  <div class="modal-backdrop hidden" id="cmd-modal" role="dialog" aria-modal="true" aria-label="ค้นหาด่วน">
+    <div class="modal-card modal-cmd">
+      <div class="cmd-input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="cmd-input" placeholder="พิมพ์ชื่อศัพท์ คำอ่าน หรือหัวข้อที่อยากหา..." autocomplete="off" />
+        <button type="button" class="icon-btn" id="cmd-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE / CLOUD SYNC / BADGES MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="profile-modal" role="dialog" aria-modal="true" aria-label="เหรียญตราและการซิงก์ข้อมูล">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">บัญชี · ความสำเร็จ · สำรองข้อมูล</p>
+          <h3 class="modal-title" id="pm-title">เหรียญตราความสำเร็จ</h3>
+        </div>
+        <button type="button" class="icon-btn" id="pm-close-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="backup-box" id="pm-cloud-box">
+          <h4>ซิงก์ข้ามเครื่อง &amp; กระดานอันดับ</h4>
+          <p id="pm-cloud-status">ลงชื่อเข้าใช้ด้วย Google เพื่อบันทึก XP คำที่จำได้ โน้ตส่วนตัว และปรากฏชื่อบน Leaderboard</p>
+          <div class="backup-actions" id="pm-cloud-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="pm-signin-btn">Sign in with Google</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="pm-sync-now-btn">ซิงก์ตอนนี้</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="pm-signout-btn">ออกจากระบบ</button>
+          </div>
+          <a id="pm-external-link" class="btn btn-outline btn-sm hidden" target="_blank" rel="noopener noreferrer" style="margin-top:8px;">Open in Browser to Sign In</a>
+        </div>
+
+        <div class="badges-grid" id="pm-badges-grid"></div>
+
+        <div class="backup-box">
+          <h4>สำรอง / นำเข้าไฟล์ (.json)</h4>
+          <p>บันทึกข้อมูลในเครื่องเป็นไฟล์ JSON เพื่อสำรองไว้หรือย้ายไปเปิดบนเครื่องอื่น</p>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="export-json-btn">ดาวน์โหลดไฟล์สำรอง</button>
+            <label class="btn btn-outline btn-sm file-label">
+              นำเข้าไฟล์สำรอง
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

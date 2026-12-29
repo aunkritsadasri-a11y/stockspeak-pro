@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Private user learning progress, notes, bookmarks, and creator script queue synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128
+        },
+        "mastered": {
+          "type": "array",
+          "description": "List of mastered term IDs (max 60)."
+        },
+        "bookmarks": {
+          "type": "array",
+          "description": "List of bookmarked term IDs (max 60)."
+        },
+        "studioQueue": {
+          "type": "array",
+          "description": "Ordered list of queued term IDs for script studio (max 30)."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Personal notes keyed by term ID."
+        },
+        "xp": {
+          "type": "number",
+          "description": "Accumulated experience points."
+        },
+        "streak": {
+          "type": "number",
+          "description": "Consecutive learning days."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dailyCount": {
+          "type": "number"
+        },
+        "dailyDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "wrongQuizIds": {
+          "type": "array"
+        },
+        "quizHistory": {
+          "type": "array"
+        },
+        "pillarStats": {
+          "type": "object"
+        },
+        "calcsUsed": {
+          "type": "array"
+        },
+        "casesCompleted": {
+          "type": "array"
+        },
+        "flashDirection": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "srsDue": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "number"
+        }
+      },
+      "required": ["ownerId", "xp", "mastered", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Publicly visible non-PII ranking entry shown to signed-in users on the leaderboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "level": {
+          "type": "number"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "masteredCount": {
+          "type": "number"
+        },
+        "streak": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        }
+      },
+      "required": ["ownerId", "displayName", "level", "xp", "masteredCount", "streak", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": "UserProgress",
+      "description": "Private synced learning progress per signed-in user."
+    },
+    "/leaderboard/{uid}": {
+      "schema": "LeaderboardEntry",
+      "description": "Non-PII leaderboard entries readable by authenticated users and writable only by owner."
+    }
+  }
+}

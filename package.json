@@ -1,0 +1,15 @@
+{
+  "name": "stockspeak-pro",
+  "version": "2.0.0",
+  "private": true,
+  "description": "StockSpeak Pro — คลังศัพท์ สคริปต์หน้ากล้อง ข้อสอบวัดระดับ และเครื่องคิดเลขสำหรับหุ้นไทย หุ้นนอก สายเทรด และคริปโต",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:preview": "node scripts/bundle-preview.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

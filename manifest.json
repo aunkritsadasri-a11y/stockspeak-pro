@@ -1,0 +1,16 @@
+{
+  "name": "StockSpeak Pro — คลังศัพท์ & ข้อสอบการลงทุน 4 สาย",
+  "short_name": "StockSpeak Pro",
+  "description": "คลังศัพท์ สคริปต์หน้ากล้อง แฟลชการ์ด ข้อสอบวัดระดับ Lv.1-Lv.6 และเครื่องคิดเลข หุ้นไทย หุ้นนอก สายเทรด และคริปโต",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
