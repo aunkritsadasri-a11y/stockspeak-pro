@@ -1,7 +1,7 @@
 import { CATEGORIES, TERMS } from './data/terms.js';
 import { QUIZZES } from './data/quizzes.js';
 import { MARKET_CASES } from './data/cases.js';
-import { renderPostCard, renderA4DeckSheet, downloadCanvasPng, printA4Canvas, printAllA4Sheets, BONUS_DECK_CARDS } from './post-card.js?v=5';
+import { renderPostCard, renderA4DeckSheet, downloadCanvasPng, printA4Canvas, printAllA4Sheets, BONUS_DECK_CARDS } from './post-card.js?v=7';
 import { createZipBlob, canvasToUint8Array, textToUint8Array, triggerBlobDownload } from './zip-export.js?v=4';
 import { renderTuckBoxDieline } from './tuck-box.js?v=4';
 import {

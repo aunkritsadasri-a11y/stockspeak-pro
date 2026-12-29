@@ -187,9 +187,8 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
   const t = THEMES[theme] || THEMES.emerald;
   const pillar = PILLAR_STYLES[payload.category] || { code: 'TH', label: payload.badge || 'ลงทุน', color: t.accent };
   const font = "'Noto Sans Thai', 'Inter', sans-serif";
-  const accentColor = theme === 'gold' ? '#fbbf24' : pillar.color;
+  const accentColor = theme === 'gold' ? '#fbbf24' : t.accent;
 
-  // Full background including bleed area
   const bx = x - bleedPx;
   const by = y - bleedPx;
   const bw = w + bleedPx * 2;
@@ -205,406 +204,292 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
     ctx.clip();
   }
 
+  // Clean original gradient background
   const grad = ctx.createLinearGradient(bx, by, bx + bw * 0.4, by + bh);
   grad.addColorStop(0, t.bgTop);
   grad.addColorStop(1, t.bgBottom);
   ctx.fillStyle = grad;
   ctx.fillRect(bx, by, bw, bh);
 
-  const safePad = mm(POKER_SAFE_MM);
-  const sx = x + safePad;
-  const sy = y + safePad;
-  const sw = w - safePad * 2;
-  const sh = h - safePad * 2;
+  // Subtle decorative glow circle top-right (original signature look)
+  ctx.save();
+  ctx.globalAlpha = theme === 'light' ? 0.14 : 0.16;
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.arc(x + w - mm(8), y + mm(12), mm(19), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
-  // ==================== BACK FACE (SYMMETRIC PLAYING CARD) ====================
+  const pad = mm(4.2);
+  const innerW = w - pad * 2;
+  const cardNumStr = String(payload.cardNumber || 1).padStart(2, '0');
+  const totalStr = String(payload.totalCards || 60);
+
+  // ==================== BACK FACE (CLEAN SYMMETRIC) ====================
   if (side === 'back') {
-    const outerInset = mm(3.2);
-    roundRect(ctx, x + outerInset, y + outerInset, w - outerInset * 2, h - outerInset * 2, mm(2.6));
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = mm(0.55);
-    ctx.stroke();
-
-    const innerInset = mm(5.2);
-    const ix = x + innerInset;
-    const iy = y + innerInset;
-    const iw = w - innerInset * 2;
-    const ih = h - innerInset * 2;
-
-    ctx.save();
-    roundRect(ctx, ix, iy, iw, ih, mm(2.0));
-    ctx.clip();
-
-    // Subtle geometric lattice pattern
-    ctx.strokeStyle = t.backPattern;
-    ctx.lineWidth = mm(0.28);
-    const step = mm(5.5);
-    for (let d = -ih; d < iw + ih; d += step) {
-      ctx.beginPath();
-      ctx.moveTo(ix + d, iy);
-      ctx.lineTo(ix + d + ih, iy + ih);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(ix + d + ih, iy);
-      ctx.lineTo(ix + d, iy + ih);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    roundRect(ctx, ix, iy, iw, ih, mm(2.0));
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = mm(0.32);
-    ctx.stroke();
-
-    // Center medallion
     const cx = x + w / 2;
     const cy = y + h / 2;
-    ctx.fillStyle = t.card;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, mm(18.5), mm(23), 0, 0, Math.PI * 2);
-    ctx.fill();
+
+    roundRect(ctx, x + mm(3.6), y + mm(3.6), w - mm(7.2), h - mm(7.2), mm(2.8));
     ctx.strokeStyle = t.accent;
-    ctx.lineWidth = mm(0.6);
+    ctx.lineWidth = mm(0.45);
     ctx.stroke();
 
-    // Logo mark
-    const markSize = mm(10.5);
+    // Soft inner panel
+    ctx.fillStyle = theme === 'light' ? 'rgba(15,23,42,0.03)' : 'rgba(255,255,255,0.04)';
+    roundRect(ctx, x + mm(5.6), y + mm(5.6), w - mm(11.2), h - mm(11.2), mm(2.2));
+    ctx.fill();
+
+    // Center logo mark
+    const markSize = mm(12);
     ctx.fillStyle = t.accent;
-    roundRect(ctx, cx - markSize / 2, cy - mm(12), markSize, markSize, mm(2.4));
+    roundRect(ctx, cx - markSize / 2, cy - mm(13), markSize, markSize, mm(3.0));
     ctx.fill();
     ctx.strokeStyle = t.mark;
-    ctx.lineWidth = mm(0.95);
+    ctx.lineWidth = mm(1.1);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx - markSize * 0.28, cy - mm(12) + markSize * 0.68);
-    ctx.lineTo(cx - markSize * 0.06, cy - mm(12) + markSize * 0.45);
-    ctx.lineTo(cx + markSize * 0.08, cy - mm(12) + markSize * 0.58);
-    ctx.lineTo(cx + markSize * 0.29, cy - mm(12) + markSize * 0.30);
+    ctx.moveTo(cx - markSize * 0.28, cy - mm(13) + markSize * 0.68);
+    ctx.lineTo(cx - markSize * 0.06, cy - mm(13) + markSize * 0.45);
+    ctx.lineTo(cx + markSize * 0.08, cy - mm(13) + markSize * 0.58);
+    ctx.lineTo(cx + markSize * 0.29, cy - mm(13) + markSize * 0.30);
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = t.text;
-    ctx.font = `800 ${mm(3.4)}px ${font}`;
-    ctx.fillText('STOCKSPEAK', cx, cy + mm(4.2));
+    ctx.font = `800 ${mm(4.2)}px ${font}`;
+    ctx.fillText('StockSpeak Pro', cx, cy + mm(5.0));
     ctx.fillStyle = t.accent;
-    ctx.font = `800 ${mm(2.7)}px ${font}`;
-    ctx.fillText('PRO DECK', cx, cy + mm(8.4));
-    ctx.fillStyle = t.muted;
-    ctx.font = `600 ${mm(1.8)}px ${font}`;
-    ctx.fillText('60 CARDS · 4 PILLARS', cx, cy + mm(12.8));
-
-    // Corner diamonds (4 suits)
-    const suitCodes = ['TH', 'US', 'TA', 'CR'];
-    const cOff = mm(9.5);
-    drawSuitSymbol(ctx, suitCodes[0], x + cOff, y + cOff, mm(1.8), '#059669');
-    drawSuitSymbol(ctx, suitCodes[1], x + w - cOff, y + cOff, mm(1.8), '#2563eb');
-    drawSuitSymbol(ctx, suitCodes[2], x + cOff, y + h - cOff, mm(1.8), '#d97706');
-    drawSuitSymbol(ctx, suitCodes[3], x + w - cOff, y + h - cOff, mm(1.8), '#0891b2');
+    ctx.font = `700 ${mm(2.2)}px ${font}`;
+    ctx.fillText('4 PILLARS · KNOWLEDGE DECK', cx, cy + mm(9.8));
     ctx.textAlign = 'left';
   } else {
-    // Playing card subtle outer frame inside trim
-    roundRect(ctx, x + mm(2.6), y + mm(2.6), w - mm(5.2), h - mm(5.2), mm(2.4));
-    ctx.strokeStyle = theme === 'light' ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = mm(0.32);
-    ctx.stroke();
-
-    // Accent strip along top safe border
+    // ==================== ORIGINAL CLEAN HEADER ROW ====================
+    const hy = y + mm(4.4);
+    const markSize = mm(4.6);
     ctx.fillStyle = accentColor;
-    roundRect(ctx, sx, sy, mm(14), mm(1.3), mm(0.65));
+    roundRect(ctx, x + pad, hy, markSize, markSize, mm(1.25));
     ctx.fill();
-
-    // Playing-card corner index (top-left)
-    const cardNumStr = String(payload.cardNumber || 1).padStart(2, '0');
-    const totalStr = String(payload.totalCards || 60);
-    if (showNumber) {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = accentColor;
-      ctx.font = `800 ${mm(3.4)}px ${font}`;
-      ctx.fillText(cardNumStr, sx + mm(1.6), sy + mm(6.2));
-      drawSuitSymbol(ctx, pillar.code, sx + mm(3.7), sy + mm(9.6), mm(1.55), accentColor);
-    }
-
-    // Top-right pill badge (pillar + level)
-    ctx.textAlign = 'left';
-    const badgeText = payload.level ? `${pillar.label} · ${payload.level}` : pillar.label;
-    ctx.font = `700 ${mm(2.15)}px ${font}`;
-    const bWidth = ctx.measureText(badgeText).width + mm(4.8);
-    ctx.fillStyle = t.cardInner;
-    roundRect(ctx, sx + sw - bWidth - mm(0.8), sy + mm(1.8), bWidth, mm(5.2), mm(2.6));
-    ctx.fill();
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = mm(0.22);
+    ctx.strokeStyle = t.mark;
+    ctx.lineWidth = mm(0.48);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + pad + markSize * 0.24, hy + markSize * 0.67);
+    ctx.lineTo(x + pad + markSize * 0.44, hy + markSize * 0.46);
+    ctx.lineTo(x + pad + markSize * 0.57, hy + markSize * 0.58);
+    ctx.lineTo(x + pad + markSize * 0.78, hy + markSize * 0.31);
     ctx.stroke();
-    ctx.fillStyle = theme === 'light' ? pillar.color : t.text;
-    ctx.fillText(badgeText, sx + sw - bWidth + mm(1.6), sy + mm(5.2));
 
-    // ==================== QUIZ FRONT (GUESS THE TERM) ====================
+    ctx.textAlign = 'left';
+    ctx.fillStyle = t.text;
+    ctx.font = `800 ${mm(2.65)}px ${font}`;
+    ctx.fillText('StockSpeak Pro', x + pad + markSize + mm(1.5), hy + mm(3.25));
+
+    const badgeText = payload.badge || pillar.label;
+    ctx.font = `700 ${mm(2.05)}px ${font}`;
+    const bwPill = ctx.measureText(badgeText).width + mm(4.2);
+    ctx.fillStyle = t.accentSoft;
+    roundRect(ctx, x + w - pad - bwPill, hy + mm(0.2), bwPill, mm(4.2), mm(2.1));
+    ctx.fill();
+    ctx.fillStyle = accentColor;
+    ctx.fillText(badgeText, x + w - pad - bwPill + mm(2.1), hy + mm(3.0));
+
+    // ==================== SINGLE SLEEK TRANSLUCENT INNER CARD ====================
+    const cardTop = hy + mm(7.0);
+    const footerSpace = mm(6.8);
+    const cardH = h - (cardTop - y) - footerSpace;
+    ctx.fillStyle = theme === 'light' ? '#ffffff' : 'rgba(15, 23, 42, 0.72)';
+    ctx.strokeStyle = theme === 'light' ? '#cbd5e1' : 'rgba(110, 231, 183, 0.28)';
+    ctx.lineWidth = mm(0.26);
+    roundRect(ctx, x + pad, cardTop, innerW, cardH, mm(3.0));
+    ctx.fill();
+    ctx.stroke();
+
+    const cx = x + pad + mm(4.2);
+    const cw = innerW - mm(8.4);
+
     if (side === 'front-quiz') {
-      const cx = x + w / 2;
-      const cy = y + h / 2 - mm(1.5);
-
-      // Decorative ring
-      ctx.strokeStyle = t.cardInner;
-      ctx.lineWidth = mm(0.5);
-      ctx.beginPath();
-      ctx.arc(cx, cy - mm(2), mm(19), 0, Math.PI * 2);
-      ctx.stroke();
-
-      drawSuitSymbol(ctx, pillar.code, cx, cy - mm(17), mm(3.2), accentColor);
-
+      // Clean minimal Flashcard / Quiz front
+      const midX = x + w / 2;
+      const midY = cardTop + cardH / 2 - mm(2);
       ctx.textAlign = 'center';
+      ctx.fillStyle = accentColor;
+      ctx.font = `700 ${mm(2.15)}px ${font}`;
+      ctx.fillText(payload.kicker || pillar.label, midX, midY - mm(15));
+
       const titleStr = payload.title || '';
-      const fontSize = titleStr.length > 18 ? mm(4.6) : titleStr.length > 12 ? mm(5.5) : mm(6.4);
+      const fontSize = titleStr.length > 18 ? mm(4.8) : titleStr.length > 12 ? mm(5.6) : mm(6.5);
       ctx.fillStyle = t.text;
       ctx.font = `800 ${fontSize}px ${font}`;
-      const tLines = wrapThaiText(ctx, titleStr, sw - mm(4)).slice(0, 3);
-      let ty = cy - ((tLines.length - 1) * fontSize * 0.65);
+      const tLines = wrapThaiText(ctx, titleStr, cw).slice(0, 3);
+      let ty = midY - ((tLines.length - 1) * fontSize * 0.6);
       tLines.forEach((ln) => {
-        ctx.fillText(ln, cx, ty);
-        ty += fontSize * 1.25;
+        ctx.fillText(ln, midX, ty);
+        ty += fontSize * 1.24;
       });
 
       if (payload.fullTitle) {
         ctx.fillStyle = t.muted;
-        ctx.font = `600 ${mm(2.35)}px ${font}`;
-        wrapThaiText(ctx, payload.fullTitle, sw - mm(6))
-          .slice(0, 2)
-          .forEach((ln) => {
-            ctx.fillText(ln, cx, ty + mm(2.5));
-            ty += mm(3.5);
-          });
+        ctx.font = `600 ${mm(2.25)}px ${font}`;
+        wrapThaiText(ctx, payload.fullTitle, cw).slice(0, 2).forEach((ln) => {
+          ctx.fillText(ln, midX, ty + mm(2.5));
+          ty += mm(3.4);
+        });
       }
 
       if (showReading && payload.reading) {
         const readStr = `อ่านว่า ${payload.reading}`;
-        ctx.font = `700 ${mm(2.4)}px ${font}`;
-        const rw = Math.min(sw - mm(2), ctx.measureText(readStr).width + mm(6));
+        ctx.font = `700 ${mm(2.2)}px ${font}`;
+        const rw = Math.min(cw, ctx.measureText(readStr).width + mm(5.4));
         ctx.fillStyle = t.accentSoft;
-        roundRect(ctx, cx - rw / 2, cy + mm(15), rw, mm(6.2), mm(3.1));
+        roundRect(ctx, midX - rw / 2, cardTop + cardH - mm(16), rw, mm(5.8), mm(2.9));
         ctx.fill();
-        ctx.fillStyle = t.accent;
-        ctx.fillText(readStr, cx, cy + mm(19.0));
-      }
-
-      // Prompt at bottom
-      ctx.fillStyle = t.muted;
-      ctx.font = `600 ${mm(2.0)}px ${font}`;
-      ctx.fillText('อธิบายคำนี้ + กับดักให้ได้ใน 10 วินาที!', cx, sy + sh - mm(11.5));
-
-      // Inverted bottom-right corner index (authentic Poker playing card detail)
-      if (showNumber) {
-        ctx.save();
-        ctx.translate(sx + sw - mm(1.6), sy + sh - mm(4.2));
-        ctx.rotate(Math.PI);
-        ctx.textAlign = 'left';
         ctx.fillStyle = accentColor;
-        ctx.font = `800 ${mm(3.4)}px ${font}`;
-        ctx.fillText(cardNumStr, 0, mm(6.0));
-        drawSuitSymbol(ctx, pillar.code, mm(2.1), mm(9.4), mm(1.55), accentColor);
-        ctx.restore();
+        ctx.fillText(readStr, midX, cardTop + cardH - mm(12.2));
       }
 
+      ctx.fillStyle = t.muted;
+      ctx.font = `600 ${mm(1.9)}px ${font}`;
+      ctx.fillText('อธิบายคำนี้ + กับดักใน 10 วินาที', midX, cardTop + cardH - mm(4.5));
       ctx.textAlign = 'left';
+    } else if (payload.type === 'score') {
+      let cy = cardTop + mm(7.2);
+      ctx.fillStyle = accentColor;
+      ctx.font = `700 ${mm(2.2)}px ${font}`;
+      ctx.fillText('สรุปผลสอบวัดระดับการลงทุน', cx, cy);
+      cy += mm(10.5);
+      ctx.fillStyle = t.text;
+      ctx.font = `800 ${mm(10.0)}px ${font}`;
+      ctx.fillText(payload.scoreText || '0/10', cx, cy);
+      cy += mm(5.4);
+      ctx.fillStyle = accentColor;
+      ctx.font = `700 ${mm(2.6)}px ${font}`;
+      wrapThaiText(ctx, payload.levelText || '', cw).slice(0, 2).forEach((ln) => {
+        ctx.fillText(ln, cx, cy);
+        cy += mm(3.7);
+      });
+      cy += mm(3.0);
+      (payload.stats || []).slice(0, 4).forEach((st) => {
+        ctx.fillStyle = t.accentSoft;
+        roundRect(ctx, cx, cy, cw, mm(7.6), mm(1.8));
+        ctx.fill();
+        ctx.fillStyle = t.muted;
+        ctx.font = `600 ${mm(2.1)}px ${font}`;
+        ctx.fillText(st.label, cx + mm(2.6), cy + mm(4.7));
+        ctx.fillStyle = t.text;
+        ctx.font = `800 ${mm(2.4)}px ${font}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(st.value, cx + cw - mm(2.6), cy + mm(4.8));
+        ctx.textAlign = 'left';
+        cy += mm(9.4);
+      });
     } else {
-      // ==================== FULL KNOWLEDGE CARD (PRINT & SELL) ====================
-      let cy = sy + mm(15.5);
+      // Clean Original Knowledge Card Layout inside Poker proportions
+      let cy = cardTop + mm(5.6);
 
-      if (payload.type === 'score') {
-        ctx.fillStyle = t.accent;
-        ctx.font = `700 ${mm(2.5)}px ${font}`;
-        ctx.fillText('สรุปผลสอบวัดระดับการลงทุน', sx, cy);
-        cy += mm(11);
+      // Kicker
+      ctx.fillStyle = accentColor;
+      ctx.font = `700 ${mm(1.9)}px ${font}`;
+      ctx.fillText(payload.kicker || `${pillar.label} · ระดับ${payload.level || 'พื้นฐาน'}`, cx, cy);
+      cy += mm(5.6);
+
+      // Big bold Term title
+      const tStr = payload.title || '';
+      const tSize = tStr.length > 18 ? mm(4.0) : tStr.length > 12 ? mm(4.6) : mm(5.3);
+      ctx.fillStyle = t.text;
+      ctx.font = `800 ${tSize}px ${font}`;
+      wrapThaiText(ctx, tStr, cw).slice(0, 2).forEach((ln) => {
+        ctx.fillText(ln, cx, cy);
+        cy += tSize * 1.16;
+      });
+
+      // Subtitle (English + Thai reading)
+      if (payload.subtitle) {
+        ctx.fillStyle = t.muted;
+        ctx.font = `600 ${mm(1.95)}px ${font}`;
+        wrapThaiText(ctx, payload.subtitle, cw).slice(0, 2).forEach((ln) => {
+          ctx.fillText(ln, cx, cy);
+          cy += mm(2.75);
+        });
+      }
+      cy += mm(2.0);
+
+      // Meaning paragraph
+      ctx.fillStyle = t.text;
+      ctx.font = `500 ${mm(2.2)}px ${font}`;
+      wrapThaiText(ctx, payload.meaning || '', cw).slice(0, 3).forEach((ln) => {
+        ctx.fillText(ln, cx, cy);
+        cy += mm(3.15);
+      });
+      cy += mm(2.2);
+
+      // Script quote box (soft green tint)
+      if (payload.script && cy < cardTop + cardH - mm(16)) {
+        ctx.font = `600 ${mm(2.0)}px ${font}`;
+        const sLines = wrapThaiText(ctx, `“${payload.script}”`, cw - mm(4.4)).slice(0, 4);
+        const boxH = mm(5.6) + sLines.length * mm(2.9);
+        ctx.fillStyle = t.accentSoft;
+        roundRect(ctx, cx, cy, cw, boxH, mm(1.8));
+        ctx.fill();
+        ctx.fillStyle = accentColor;
+        ctx.font = `800 ${mm(1.75)}px ${font}`;
+        ctx.fillText('ประโยคเอาไปพูดหน้ากล้อง', cx + mm(2.2), cy + mm(3.35));
         ctx.fillStyle = t.text;
-        ctx.font = `800 ${mm(10.5)}px ${font}`;
-        ctx.fillText(payload.scoreText || '0/10', sx, cy);
-        cy += mm(5.6);
-        ctx.fillStyle = t.accent;
-        ctx.font = `700 ${mm(2.85)}px ${font}`;
-        wrapThaiText(ctx, payload.levelText || '', sw).slice(0, 2).forEach((ln) => {
-          ctx.fillText(ln, sx, cy);
-          cy += mm(4.0);
+        ctx.font = `600 ${mm(2.0)}px ${font}`;
+        let sy = cy + mm(6.5);
+        sLines.forEach((ln) => {
+          ctx.fillText(ln, cx + mm(2.2), sy);
+          sy += mm(2.9);
         });
-        cy += mm(2.5);
-        (payload.stats || []).slice(0, 4).forEach((st) => {
-          ctx.fillStyle = t.accentSoft;
-          roundRect(ctx, sx, cy, sw, mm(7.8), mm(1.8));
-          ctx.fill();
-          ctx.fillStyle = t.muted;
-          ctx.font = `600 ${mm(2.2)}px ${font}`;
-          ctx.fillText(st.label, sx + mm(2.8), cy + mm(4.8));
-          ctx.fillStyle = t.text;
-          ctx.font = `800 ${mm(2.5)}px ${font}`;
-          ctx.textAlign = 'right';
-          ctx.fillText(st.value, sx + sw - mm(2.8), cy + mm(4.9));
-          ctx.textAlign = 'left';
-          cy += mm(9.6);
+        cy += boxH + mm(2.2);
+      }
+
+      // Trap warning box (soft rose tint)
+      if (payload.trap && cy < cardTop + cardH - mm(8.5)) {
+        ctx.font = `600 ${mm(1.9)}px ${font}`;
+        const maxTrapLines = Math.max(1, Math.min(3, Math.floor((cardTop + cardH - mm(2.6) - cy - mm(5.0)) / mm(2.65))));
+        const trLines = wrapThaiText(ctx, payload.trap, cw - mm(4.4)).slice(0, maxTrapLines);
+        const th = mm(5.0) + trLines.length * mm(2.65);
+        ctx.fillStyle = t.trapBg;
+        roundRect(ctx, cx, cy, cw, th, mm(1.8));
+        ctx.fill();
+        ctx.fillStyle = t.trapText;
+        ctx.font = `800 ${mm(1.72)}px ${font}`;
+        ctx.fillText('ระวังกับดักนี้!', cx + mm(2.2), cy + mm(3.15));
+        ctx.font = `600 ${mm(1.9)}px ${font}`;
+        let tryy = cy + mm(6.05);
+        trLines.forEach((ln) => {
+          ctx.fillText(ln, cx + mm(2.2), tryy);
+          tryy += mm(2.65);
         });
-      } else {
-        // Title
-        const tStr = payload.title || '';
-        const tSize = tStr.length > 20 ? mm(3.9) : tStr.length > 13 ? mm(4.5) : mm(5.1);
-        ctx.fillStyle = t.text;
-        ctx.font = `800 ${tSize}px ${font}`;
-        wrapThaiText(ctx, tStr, sw).slice(0, 2).forEach((ln) => {
-          ctx.fillText(ln, sx, cy);
-          cy += tSize * 1.18;
-        });
-
-        // Full English + Thai reading
-        if (payload.subtitle) {
-          ctx.fillStyle = t.muted;
-          ctx.font = `600 ${mm(2.1)}px ${font}`;
-          wrapThaiText(ctx, payload.subtitle, sw).slice(0, 2).forEach((ln) => {
-            ctx.fillText(ln, sx, cy);
-            cy += mm(3.0);
-          });
-        }
-        cy += mm(1.8);
-
-        // Divider
-        ctx.strokeStyle = theme === 'light' ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)';
-        ctx.lineWidth = mm(0.25);
-        ctx.beginPath();
-        ctx.moveTo(sx, cy);
-        ctx.lineTo(sx + sw, cy);
-        ctx.stroke();
-        cy += mm(3.6);
-
-        // Meaning
-        ctx.fillStyle = t.accent;
-        ctx.font = `800 ${mm(1.95)}px ${font}`;
-        ctx.fillText('ความหมาย', sx, cy);
-        cy += mm(3.1);
-        ctx.fillStyle = t.text;
-        ctx.font = `500 ${mm(2.35)}px ${font}`;
-        wrapThaiText(ctx, payload.meaning || '', sw).slice(0, 4).forEach((ln) => {
-          ctx.fillText(ln, sx, cy);
-          cy += mm(3.3);
-        });
-        cy += mm(2.2);
-
-        // Formula / Quick Guide box
-        if (payload.formula && cy < sy + sh - mm(28)) {
-          ctx.font = `600 ${mm(2.0)}px ${font}`;
-          const fLines = wrapThaiText(ctx, payload.formula, sw - mm(4.4)).slice(0, 3);
-          const fH = mm(4.8) + fLines.length * mm(2.85);
-          ctx.fillStyle = t.cardInner;
-          roundRect(ctx, sx, cy, sw, fH, mm(1.6));
-          ctx.fill();
-          ctx.fillStyle = t.accent;
-          ctx.font = `800 ${mm(1.75)}px ${font}`;
-          ctx.fillText('วิธีดูเร็วๆ / สูตร', sx + mm(2.2), cy + mm(3.2));
-          ctx.fillStyle = t.text;
-          ctx.font = `600 ${mm(2.0)}px ${font}`;
-          let fy = cy + mm(6.2);
-          fLines.forEach((ln) => {
-            ctx.fillText(ln, sx + mm(2.2), fy);
-            fy += mm(2.85);
-          });
-          cy += fH + mm(2.2);
-        }
-
-        // Script quote
-        if (payload.script && cy < sy + sh - mm(21)) {
-          ctx.font = `600 ${mm(2.05)}px ${font}`;
-          const sLines = wrapThaiText(ctx, `“${payload.script}”`, sw - mm(4.4)).slice(0, 4);
-          const sH = mm(5.0) + sLines.length * mm(2.9);
-          ctx.fillStyle = t.accentSoft;
-          roundRect(ctx, sx, cy, sw, sH, mm(1.6));
-          ctx.fill();
-          ctx.fillStyle = t.accent;
-          ctx.font = `800 ${mm(1.75)}px ${font}`;
-          ctx.fillText('สคริปต์สั้น', sx + mm(2.2), cy + mm(3.2));
-          ctx.fillStyle = t.text;
-          ctx.font = `600 ${mm(2.05)}px ${font}`;
-          let qy = cy + mm(6.3);
-          sLines.forEach((ln) => {
-            ctx.fillText(ln, sx + mm(2.2), qy);
-            qy += mm(2.9);
-          });
-          cy += sH + mm(2.2);
-        }
-
-        // Trap box anchored near bottom if space permits
-        if (payload.trap && cy < sy + sh - mm(10.5)) {
-          ctx.font = `600 ${mm(1.95)}px ${font}`;
-          const maxTrapLines = Math.max(1, Math.min(3, Math.floor((sy + sh - mm(7) - cy - mm(4.8)) / mm(2.75))));
-          const trLines = wrapThaiText(ctx, payload.trap, sw - mm(4.4)).slice(0, maxTrapLines);
-          const trH = mm(4.8) + trLines.length * mm(2.75);
-          ctx.fillStyle = t.trapBg;
-          roundRect(ctx, sx, cy, sw, trH, mm(1.6));
-          ctx.fill();
-          ctx.fillStyle = t.trapText;
-          ctx.font = `800 ${mm(1.75)}px ${font}`;
-          ctx.fillText('ระวังกับดัก', sx + mm(2.2), cy + mm(3.2));
-          ctx.font = `600 ${mm(1.95)}px ${font}`;
-          let tryy = cy + mm(6.1);
-          trLines.forEach((ln) => {
-            ctx.fillText(ln, sx + mm(2.2), tryy);
-            tryy += mm(2.75);
-          });
-        }
       }
     }
 
-    // Bottom footer bar inside safe zone
+    // Clean Bottom Footer
     ctx.fillStyle = t.muted;
-    ctx.font = `700 ${mm(1.8)}px ${font}`;
-    ctx.fillText('StockSpeak Pro', sx, sy + sh - mm(0.8));
+    ctx.font = `600 ${mm(1.85)}px ${font}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('เซฟไว้ทบทวน · StockSpeak Pro', x + pad, y + h - mm(2.6));
     if (showNumber) {
       ctx.textAlign = 'right';
-      ctx.fillText(`${cardNumStr}/${totalStr}`, sx + sw, sy + sh - mm(0.8));
+      ctx.fillText(`${cardNumStr}/${totalStr}`, x + w - pad, y + h - mm(2.6));
       ctx.textAlign = 'left';
     }
   }
 
   ctx.restore();
 
-  // Optional Print Guides (Trim line, Safe Zone, Corner Radius, Crop marks)
+  // Only draw print guides when the user EXPLICITLY enables the checkbox
   if (showGuides) {
     ctx.save();
-    // Trim line (cyan dashed)
     roundRect(ctx, x, y, w, h, mm(POKER_RADIUS_MM));
-    ctx.setLineDash([mm(1.6), mm(1.2)]);
-    ctx.strokeStyle = '#06b6d4';
-    ctx.lineWidth = mm(0.32);
+    ctx.setLineDash([mm(1.4), mm(1.2)]);
+    ctx.strokeStyle = 'rgba(6, 182, 212, 0.85)';
+    ctx.lineWidth = mm(0.28);
     ctx.stroke();
-
-    // Safe zone (amber dotted)
-    ctx.setLineDash([mm(0.8), mm(1.0)]);
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = mm(0.22);
-    ctx.strokeRect(sx, sy, sw, sh);
     ctx.setLineDash([]);
-
-    // Legend pill label at very top edge if bleed exists
-    if (bleedPx > mm(1)) {
-      ctx.fillStyle = 'rgba(6, 182, 212, 0.92)';
-      ctx.font = `700 ${mm(1.8)}px ${font}`;
-      ctx.textAlign = 'center';
-      ctx.fillText('เส้นฟ้า = ขอบตัด 63×88 mm · เส้นเหลือง = ระยะปลอดภัย', x + w / 2, y - mm(0.8));
-      ctx.textAlign = 'left';
-
-      // Corner crop marks inside bleed
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = mm(0.25);
-      const cl = mm(2.2);
-      const corners = [
-        [x, y, -1, -1],
-        [x + w, y, 1, -1],
-        [x, y + h, -1, 1],
-        [x + w, y + h, 1, 1],
-      ];
-      corners.forEach(([px, py, dx, dy]) => {
-        ctx.beginPath();
-        ctx.moveTo(px + dx * cl, py);
-        ctx.lineTo(px + dx * mm(0.4), py);
-        ctx.moveTo(px, py + dy * cl);
-        ctx.lineTo(px, py + dy * mm(0.4));
-        ctx.stroke();
-      });
-    }
     ctx.restore();
   }
 }

@@ -890,8 +890,8 @@
           <div class="field-group">
             <label for="pc-ratio-select">ขนาดการ์ด</label>
             <select id="pc-ratio-select">
-              <option value="poker-bleed" selected>ไพ่ป๊อก + ตัดตก Bleed 3 mm (69×94 mm · ส่งโรงพิมพ์)</option>
-              <option value="poker">ไพ่ป๊อกขนาดตัดจริง (63×88 mm · 300 DPI)</option>
+              <option value="poker" selected>ไพ่ป๊อกมาตรฐาน (63×88 mm · 300 DPI)</option>
+              <option value="poker-bleed">ไพ่ป๊อก + ตัดตก Bleed 3 mm (69×94 mm · โรงพิมพ์)</option>
               <option value="4:5">4:5 — โพสต์ IG / Facebook (1080×1350)</option>
               <option value="9:16">9:16 — TikTok / Reels / Shorts (1080×1920)</option>
             </select>
@@ -899,21 +899,21 @@
           <div class="field-group" id="pc-side-group">
             <label for="pc-side-select">ด้านของไพ่ป๊อก</label>
             <select id="pc-side-select">
-              <option value="knowledge" selected>หน้าไพ่ความรู้เต็มใบ (เฉลย + สูตร + กับดัก)</option>
-              <option value="front-quiz">หน้าไพ่ทายศัพท์ (เล่นกับเพื่อน + มุมกลับหัว 180°)</option>
-              <option value="back">หลังไพ่ StockSpeak Pro (ลายสมมาตร 180°)</option>
+              <option value="knowledge" selected>หน้าไพ่ความรู้เต็มใบ (เฉลย + สคริปต์ + กับดัก)</option>
+              <option value="front-quiz">หน้าไพ่ทายศัพท์ (เล่นกับเพื่อน)</option>
+              <option value="back">หลังไพ่ StockSpeak Pro</option>
             </select>
           </div>
           <div class="field-group">
             <label for="pc-theme-select">ธีมสี</label>
             <select id="pc-theme-select">
-              <option value="light">Classic Ivory (ขาวงาช้าง · ประหยัดหมึก)</option>
+              <option value="light">Classic Ivory (ขาวสะอาด · ประหยัดหมึก)</option>
               <option value="emerald" selected>Dark Emerald (ดำเขียวมรกตหรู)</option>
               <option value="gold">Gold CEO (ดำทอง Limited)</option>
             </select>
           </div>
           <div class="pc-toggles" id="pc-toggles">
-            <label class="pc-check"><input type="checkbox" id="pc-opt-guides" checked /> แสดงเส้นขอบตัด / Safe Zone (เอาออกก่อนส่งโรงพิมพ์)</label>
+            <label class="pc-check"><input type="checkbox" id="pc-opt-guides" /> แสดงเส้นประขอบตัด (เปิดเฉพาะตอนเช็กก่อนส่งโรงพิมพ์)</label>
             <label class="pc-check"><input type="checkbox" id="pc-opt-number" checked /> แสดงหมายเลขใบ (01/60)</label>
             <label class="pc-check"><input type="checkbox" id="pc-opt-reading" checked /> แสดงคำอ่านไทย (โหมดทายศัพท์)</label>
           </div>
@@ -1114,6 +1114,6 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
