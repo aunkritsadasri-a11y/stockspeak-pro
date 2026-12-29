@@ -3,29 +3,37 @@ rules_version = '2';
 // Assumed Data Model:
 // 1. Collection /profiles/{uid} (ID: Firebase Auth UID)
 //    Private per-user synced learning progress, notes, bookmarks, quiz history, and script queue.
-//    Required fields: ownerId (string, == uid), xp (number 0..100000), mastered (list <= 60), updatedAt (number > 0)
-//    Optional fields: bookmarks (list <= 60), studioQueue (list <= 30), notes (map <= 60), streak (number 0..3650),
-//                     lastActiveDate (string <= 20), dailyCount (number 0..500), dailyDate (string <= 20),
-//                     wrongQuizIds (list <= 60), quizHistory (list <= 25), pillarStats (map <= 10),
-//                     calcsUsed (list <= 12), casesCompleted (list <= 20), flashDirection (string <= 20), srsDue (map <= 60)
+//    Required fields: ownerId (string, == uid), xp (int 0..100000), mastered (list <= 60), updatedAt (int, <= now + 5m)
+//    Optional fields: bookmarks (list <= 60), studioQueue (list <= 30), notes (map <= 60), streak (int 0..3650),
+//                     lastActiveDate (string YYYY-MM-DD or ''), dailyCount (int 0..500), dailyDate (string YYYY-MM-DD or ''),
+//                     wrongQuizIds (list <= 60), quizHistory (list <= 25), pillarStats (map of 4 valid pillars),
+//                     calcsUsed (list <= 12), casesCompleted (list <= 20),
+//                     flashDirection ('term-first' | 'meaning-first'), srsDue (map <= 60)
 //
 // 2. Collection /leaderboard/{uid} (ID: Firebase Auth UID)
 //    Non-PII ranking entry visible to signed-in users only (no email, phone, or private notes).
-//    Required fields: ownerId (string, == uid), displayName (string 1..40), level (number 1..6),
-//                     xp (number 0..100000), masteredCount (number 0..60), streak (number 0..3650), updatedAt (number > 0)
+//    Required fields: ownerId (string, == uid), displayName (non-blank string 1..40), level (int 1..6 matching xp),
+//                     xp (int 0..100000 matching profile), masteredCount (int 0..60 matching profile.mastered.size()),
+//                     streak (int 0..3650 matching profile), updatedAt (int, <= now + 5m)
 //
 // Access Matrix:
 // - /profiles/{uid}:
 //     get: owner only (isOwner(uid))
-//     list: denied (clients load only their own document by UID)
+//     list: denied (clients fetch only their own document by UID)
 //     create: owner only (ownerId == uid && isValidUserProgress)
 //     update: owner only (ownerId immutable && isValidUserProgress)
 //     delete: owner only
 // - /leaderboard/{uid}:
-//     get, list: authenticated users (isAuthenticated()) — PII-free ranking display
-//     create: owner only (ownerId == uid && isValidLeaderboardEntry)
-//     update: owner only (ownerId immutable && isValidLeaderboardEntry)
+//     get: authenticated users (isAuthenticated()) — PII-free ranking display
+//     list: authenticated users with query.limit <= 20
+//     create: owner only (ownerId == uid && isValidLeaderboardEntry && matches profile)
+//     update: owner only (ownerId immutable && isValidLeaderboardEntry && matches profile)
 //     delete: owner only
+//
+// Note on prototype limits:
+// For zero-backend Starter Tier operation, per-user learning progress is synced directly from the client.
+// Before high-stakes public competitions, consider moving XP/level/leaderboard mutations to a trusted
+// Admin SDK endpoint and keeping /leaderboard/{uid} server-write-only.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -41,8 +49,42 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
-    function isBoundedNumber(val, minVal, maxVal) {
-      return val is number && val >= minVal && val <= maxVal;
+    function isBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidTimestampMs(val) {
+      return val is int && val > 0 && val <= request.time.toMillis() + 300000;
+    }
+
+    function isValidDateStr(val) {
+      return val is string && val.size() <= 10 && val.matches("^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    function isValidPillarStats(stats) {
+      return stats is map
+        && stats.keys().hasOnly([
+          'หุ้นไทย & พื้นฐาน',
+          'หุ้นนอก & มหภาค',
+          'สายเทรด & กราฟ',
+          'คริปโต & เหรียญ'
+        ]);
+    }
+
+    function levelMatchesXp(level, xp) {
+      return (level == 1 && xp >= 0 && xp < 200)
+        || (level == 2 && xp >= 200 && xp < 500)
+        || (level == 3 && xp >= 500 && xp < 900)
+        || (level == 4 && xp >= 900 && xp < 1400)
+        || (level == 5 && xp >= 1400 && xp < 2000)
+        || (level == 6 && xp >= 2000);
+    }
+
+    function matchesUserProfile(data, uid) {
+      return exists(/databases/$(database)/documents/profiles/$(uid))
+        && data.xp == get(/databases/$(database)/documents/profiles/$(uid)).data.xp
+        && data.masteredCount == get(/databases/$(database)/documents/profiles/$(uid)).data.mastered.size()
+        && data.streak == get(/databases/$(database)/documents/profiles/$(uid)).data.get('streak', 1);
     }
 
     function isValidUserProgress(data, uid) {
@@ -56,22 +98,22 @@ service cloud.firestore {
         && data.ownerId is string
         && data.ownerId == uid
         && data.ownerId.size() <= 128
-        && isBoundedNumber(data.xp, 0, 100000)
+        && isBoundedInt(data.xp, 0, 100000)
         && data.mastered is list && data.mastered.size() <= 60
-        && data.updatedAt is number && data.updatedAt > 0
+        && isValidTimestampMs(data.updatedAt)
         && (!('bookmarks' in data) || (data.bookmarks is list && data.bookmarks.size() <= 60))
         && (!('studioQueue' in data) || (data.studioQueue is list && data.studioQueue.size() <= 30))
         && (!('notes' in data) || (data.notes is map && data.notes.size() <= 60))
-        && (!('streak' in data) || isBoundedNumber(data.streak, 0, 3650))
-        && (!('lastActiveDate' in data) || (data.lastActiveDate is string && data.lastActiveDate.size() <= 20))
-        && (!('dailyCount' in data) || isBoundedNumber(data.dailyCount, 0, 500))
-        && (!('dailyDate' in data) || (data.dailyDate is string && data.dailyDate.size() <= 20))
+        && (!('streak' in data) || isBoundedInt(data.streak, 0, 3650))
+        && (!('lastActiveDate' in data) || isValidDateStr(data.lastActiveDate))
+        && (!('dailyCount' in data) || isBoundedInt(data.dailyCount, 0, 500))
+        && (!('dailyDate' in data) || isValidDateStr(data.dailyDate))
         && (!('wrongQuizIds' in data) || (data.wrongQuizIds is list && data.wrongQuizIds.size() <= 60))
         && (!('quizHistory' in data) || (data.quizHistory is list && data.quizHistory.size() <= 25))
-        && (!('pillarStats' in data) || (data.pillarStats is map && data.pillarStats.size() <= 10))
+        && (!('pillarStats' in data) || isValidPillarStats(data.pillarStats))
         && (!('calcsUsed' in data) || (data.calcsUsed is list && data.calcsUsed.size() <= 12))
         && (!('casesCompleted' in data) || (data.casesCompleted is list && data.casesCompleted.size() <= 20))
-        && (!('flashDirection' in data) || (data.flashDirection is string && data.flashDirection.size() <= 20))
+        && (!('flashDirection' in data) || (data.flashDirection in ['term-first', 'meaning-first']))
         && (!('srsDue' in data) || (data.srsDue is map && data.srsDue.size() <= 60));
     }
 
@@ -84,11 +126,13 @@ service cloud.firestore {
         && data.displayName is string
         && data.displayName.size() >= 1
         && data.displayName.size() <= 40
-        && isBoundedNumber(data.level, 1, 6)
-        && isBoundedNumber(data.xp, 0, 100000)
-        && isBoundedNumber(data.masteredCount, 0, 60)
-        && isBoundedNumber(data.streak, 0, 3650)
-        && data.updatedAt is number && data.updatedAt > 0;
+        && data.displayName.matches(".*\\S.*")
+        && isBoundedInt(data.level, 1, 6)
+        && isBoundedInt(data.xp, 0, 100000)
+        && levelMatchesXp(data.level, data.xp)
+        && isBoundedInt(data.masteredCount, 0, 60)
+        && isBoundedInt(data.streak, 0, 3650)
+        && isValidTimestampMs(data.updatedAt);
     }
 
     match /profiles/{uid} {
@@ -100,9 +144,10 @@ service cloud.firestore {
     }
 
     match /leaderboard/{uid} {
-      allow get, list: if isAuthenticated();
-      allow create: if isOwner(uid) && isValidLeaderboardEntry(request.resource.data, uid);
-      allow update: if isOwner(uid) && areImmutableFieldsUnchanged(['ownerId']) && isValidLeaderboardEntry(request.resource.data, uid);
+      allow get: if isAuthenticated();
+      allow list: if isAuthenticated() && request.query.limit <= 20;
+      allow create: if isOwner(uid) && isValidLeaderboardEntry(request.resource.data, uid) && matchesUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) && areImmutableFieldsUnchanged(['ownerId']) && isValidLeaderboardEntry(request.resource.data, uid) && matchesUserProfile(request.resource.data, uid);
       allow delete: if isOwner(uid);
     }
 

@@ -189,41 +189,52 @@ export async function loadCloudProfile(uid) {
   }
 }
 
-export async function saveCloudProfile(user, localState, levelNum) {
+export async function saveCloudProfile(user, localState) {
   if (!syncAvailable || !fbDb || !fbMod || !user?.uid) return false;
   const uid = user.uid;
-  const safeName = String(user.displayName || 'นักลงทุน StockSpeak').trim().slice(0, 40) || 'นักลงทุน StockSpeak';
+  const rawName = String(user.displayName || 'นักลงทุน StockSpeak').replace(/[\r\n]+/g, ' ').trim().slice(0, 40);
+  const safeName = rawName.length > 0 ? rawName : 'นักลงทุน StockSpeak';
+  const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+  const safeDate = (v) => (typeof v === 'string' && dateRe.test(v) ? v : '');
+  const nowMs = Date.now();
+  const safeXp = Math.max(0, Math.min(100000, Math.round(Number(localState.xp) || 0)));
+  const safeLevel = safeXp >= 2000 ? 6 : safeXp >= 1400 ? 5 : safeXp >= 900 ? 4 : safeXp >= 500 ? 3 : safeXp >= 200 ? 2 : 1;
+  const safeStreak = Math.max(0, Math.min(3650, Math.round(Number(localState.streak) || 1)));
+  const safeMastered = Array.isArray(localState.mastered)
+    ? Array.from(new Set(localState.mastered.filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)))).slice(0, 60)
+    : [];
+  const safeFlashDir = localState.flashDirection === 'meaning-first' ? 'meaning-first' : 'term-first';
 
-  // Clamp arrays & sizes to stay well within Firestore security rule bounds
+  // Clamp arrays & sizes to stay strictly aligned with Firestore security rules
   const profilePayload = {
     ownerId: uid,
-    mastered: Array.isArray(localState.mastered) ? localState.mastered.slice(0, 60) : [],
-    bookmarks: Array.isArray(localState.bookmarks) ? localState.bookmarks.slice(0, 60) : [],
-    studioQueue: Array.isArray(localState.studioQueue) ? localState.studioQueue.slice(0, 30) : [],
+    mastered: safeMastered,
+    bookmarks: Array.isArray(localState.bookmarks) ? localState.bookmarks.filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 60) : [],
+    studioQueue: Array.isArray(localState.studioQueue) ? localState.studioQueue.filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 30) : [],
     notes: clampNotes(localState.notes),
-    xp: Math.max(0, Math.min(100000, Math.round(Number(localState.xp) || 0))),
-    streak: Math.max(0, Math.min(3650, Math.round(Number(localState.streak) || 0))),
-    lastActiveDate: String(localState.lastActiveDate || '').slice(0, 20),
+    xp: safeXp,
+    streak: safeStreak,
+    lastActiveDate: safeDate(localState.lastActiveDate),
     dailyCount: Math.max(0, Math.min(500, Math.round(Number(localState.dailyCount) || 0))),
-    dailyDate: String(localState.dailyDate || '').slice(0, 20),
-    wrongQuizIds: Array.isArray(localState.wrongQuizIds) ? localState.wrongQuizIds.slice(0, 60) : [],
+    dailyDate: safeDate(localState.dailyDate),
+    wrongQuizIds: Array.isArray(localState.wrongQuizIds) ? localState.wrongQuizIds.filter((x) => typeof x === 'string').map((x) => x.slice(0, 20)).slice(0, 60) : [],
     quizHistory: Array.isArray(localState.quizHistory) ? localState.quizHistory.slice(0, 25) : [],
-    pillarStats: localState.pillarStats && typeof localState.pillarStats === 'object' ? localState.pillarStats : {},
-    calcsUsed: Array.isArray(localState.calcsUsed) ? localState.calcsUsed.slice(0, 12) : [],
-    casesCompleted: Array.isArray(localState.casesCompleted) ? localState.casesCompleted.slice(0, 20) : [],
-    flashDirection: String(localState.flashDirection || 'term-first').slice(0, 20),
-    srsDue: localState.srsDue && typeof localState.srsDue === 'object' ? localState.srsDue : {},
-    updatedAt: Date.now(),
+    pillarStats: clampPillarStats(localState.pillarStats),
+    calcsUsed: Array.isArray(localState.calcsUsed) ? localState.calcsUsed.filter((x) => typeof x === 'string').map((x) => x.slice(0, 20)).slice(0, 12) : [],
+    casesCompleted: Array.isArray(localState.casesCompleted) ? localState.casesCompleted.filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 20) : [],
+    flashDirection: safeFlashDir,
+    srsDue: clampSrsDue(localState.srsDue),
+    updatedAt: nowMs,
   };
 
   const leaderboardPayload = {
     ownerId: uid,
     displayName: safeName,
-    level: Math.max(1, Math.min(6, Math.round(Number(levelNum) || 1))),
-    xp: profilePayload.xp,
-    masteredCount: Math.min(60, profilePayload.mastered.length),
-    streak: profilePayload.streak,
-    updatedAt: profilePayload.updatedAt,
+    level: safeLevel,
+    xp: safeXp,
+    masteredCount: safeMastered.length,
+    streak: safeStreak,
+    updatedAt: nowMs,
   };
 
   try {
@@ -241,13 +252,39 @@ export async function saveCloudProfile(user, localState, levelNum) {
   return true;
 }
 
+const VALID_PILLARS = ['หุ้นไทย & พื้นฐาน', 'หุ้นนอก & มหภาค', 'สายเทรด & กราฟ', 'คริปโต & เหรียญ'];
+function clampPillarStats(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const out = {};
+  for (const key of VALID_PILLARS) {
+    const v = raw[key];
+    if (v && typeof v === 'object') {
+      out[key] = {
+        right: Math.max(0, Math.min(10000, Math.round(Number(v.right) || 0))),
+        total: Math.max(0, Math.min(10000, Math.round(Number(v.total) || 0))),
+      };
+    }
+  }
+  return out;
+}
+
+function clampSrsDue(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const out = {};
+  for (const key of Object.keys(raw).slice(0, 60)) {
+    const num = Math.round(Number(raw[key]) || 0);
+    if (num > 0) out[key.slice(0, 40)] = num;
+  }
+  return out;
+}
+
 function clampNotes(notesObj) {
   if (!notesObj || typeof notesObj !== 'object') return {};
   const out = {};
   const keys = Object.keys(notesObj).slice(0, 60);
   for (const k of keys) {
     if (typeof notesObj[k] === 'string' && notesObj[k].trim()) {
-      out[k] = notesObj[k].trim().slice(0, 1000);
+      out[k.slice(0, 40)] = notesObj[k].trim().slice(0, 1000);
     }
   }
   return out;
