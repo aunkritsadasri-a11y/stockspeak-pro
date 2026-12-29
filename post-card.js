@@ -425,17 +425,19 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
       });
       cy += mm(2.2);
 
-      // Script quote box (soft green tint)
-      if (payload.script && cy < cardTop + cardH - mm(16)) {
+      // Quick guide / formula box (soft green tint) — pure knowledge, no camera/video wording
+      const guideText = payload.formula || payload.script;
+      const guideLabel = payload.formula ? 'วิธีดูเร็วๆ / สูตร' : 'สรุปจำง่าย';
+      if (guideText && cy < cardTop + cardH - mm(16)) {
         ctx.font = `600 ${mm(2.0)}px ${font}`;
-        const sLines = wrapThaiText(ctx, `“${payload.script}”`, cw - mm(4.4)).slice(0, 4);
+        const sLines = wrapThaiText(ctx, guideText, cw - mm(4.4)).slice(0, 4);
         const boxH = mm(5.6) + sLines.length * mm(2.9);
         ctx.fillStyle = t.accentSoft;
         roundRect(ctx, cx, cy, cw, boxH, mm(1.8));
         ctx.fill();
         ctx.fillStyle = accentColor;
         ctx.font = `800 ${mm(1.75)}px ${font}`;
-        ctx.fillText('ประโยคเอาไปพูดหน้ากล้อง', cx + mm(2.2), cy + mm(3.35));
+        ctx.fillText(guideLabel, cx + mm(2.2), cy + mm(3.35));
         ctx.fillStyle = t.text;
         ctx.font = `600 ${mm(2.0)}px ${font}`;
         let sy = cy + mm(6.5);
@@ -467,11 +469,11 @@ function drawPokerCardBody(ctx, x, y, w, h, payload, opts) {
       }
     }
 
-    // Clean Bottom Footer
+    // Clean Bottom Footer (no social media wording on physical playing card)
     ctx.fillStyle = t.muted;
     ctx.font = `600 ${mm(1.85)}px ${font}`;
     ctx.textAlign = 'left';
-    ctx.fillText('เซฟไว้ทบทวน · StockSpeak Pro', x + pad, y + h - mm(2.6));
+    ctx.fillText('StockSpeak Pro · คลังความรู้การลงทุน', x + pad, y + h - mm(2.6));
     if (showNumber) {
       ctx.textAlign = 'right';
       ctx.fillText(`${cardNumStr}/${totalStr}`, x + w - pad, y + h - mm(2.6));
@@ -656,17 +658,19 @@ export function renderPostCard(canvas, payload, options = {}) {
       ctx.fillText(ln, cx, cy);
       cy += 49;
     });
-    if (payload.script) {
+    const guideText = payload.formula || payload.script;
+    const guideLabel = payload.formula ? 'วิธีดูเร็วๆ / สูตร' : 'สรุปจำง่าย';
+    if (guideText) {
       cy += 34;
       ctx.font = `600 29px ${fontFamily}`;
-      const sLines = wrapThaiText(ctx, `“${payload.script}”`, cw - 56).slice(0, ratio === '9:16' ? 6 : 4);
+      const sLines = wrapThaiText(ctx, guideText, cw - 56).slice(0, ratio === '9:16' ? 6 : 4);
       const boxH = 82 + sLines.length * 46;
       ctx.fillStyle = t.accentSoft;
       roundRect(ctx, cx, cy, cw, boxH, 24);
       ctx.fill();
       ctx.fillStyle = t.accent;
       ctx.font = `800 23px ${fontFamily}`;
-      ctx.fillText('ประโยคเอาไปพูดหน้ากล้อง', cx + 28, cy + 44);
+      ctx.fillText(guideLabel, cx + 28, cy + 44);
       ctx.fillStyle = t.text;
       ctx.font = `600 29px ${fontFamily}`;
       let sy = cy + 88;
@@ -697,7 +701,7 @@ export function renderPostCard(canvas, payload, options = {}) {
 
   ctx.fillStyle = t.muted;
   ctx.font = `600 24px ${fontFamily}`;
-  ctx.fillText('เซฟไว้ทบทวน · เรียนรู้ครบ 4 สายที่ StockSpeak Pro', pad, H - (ratio === '9:16' ? 84 : 52));
+  ctx.fillText('StockSpeak Pro · คลังความรู้การลงทุน 4 สาย', pad, H - (ratio === '9:16' ? 84 : 52));
   return { widthPx: W, heightPx: H, widthMm: null, heightMm: null };
 }
 
@@ -872,9 +876,9 @@ export const BONUS_DECK_CARDS = [
     fullTitle: 'HOW TO PLAY · 3 MODES',
     reading: 'เลือกเล่นได้ 3 โหมดทั้งเดี่ยวและกลุ่ม',
     subtitle: '3 โหมดฝึกความคมทางการลงทุน',
-    meaning: '1) ท่องเดี่ยว: อ่านหน้าคำศัพท์ แล้วอธิบายความหมาย + กับดักก่อนพลิกเฉลย  2) ทายแข่งเพื่อน: จับเวลา 10 วิ ใครอธิบายตรงและยกตัวอย่างได้แม่นรับ 1 แต้ม  3) ซ้อมทำคลิป: หยิบสุ่ม 3 ใบต่อกันแล้วอัดคลิป 60 วิ',
-    formula: 'กติกาเร็ว: เก็บครบ 5 ใบก่อนชนะ หรือแบ่งเป็น 4 กองตามสัญลักษณ์มุมไพ่ (TH/US/TA/CR)',
-    script: 'เซ็ตเดียวฝึกได้ทั้งอ่านงบ คุยกับเพื่อน และซ้อมพูดหน้ากล้อง — เปิดคู่เว็บ stockspeak-pro.cloud.run เพื่อลองคำนวณจริง!',
+    meaning: '1) ทบทวนเดี่ยว: อ่านหน้าคำศัพท์ แล้วนึกความหมาย + วิธีดู + กับดักก่อนพลิกเฉลย  2) ทายแข่งเพื่อน: จับเวลา 10 วิ ใครอธิบายตรงที่สุดรับ 1 แต้ม  3) วิเคราะห์หุ้นจริง: หยิบ 1 ใบแล้วนำไปเช็กกับหุ้นหรือเหรียญที่สนใจ',
+    formula: 'กติกาเร็ว: เก็บครบ 5 ใบก่อนชนะ หรือแบ่งเป็น 4 กองตามหมวด (หุ้นไทย / หุ้นนอก / สายเทรด / คริปโต)',
+    script: 'เปิดคู่กับเว็บ stockspeak-pro.cloud.run เพื่อทดลองคำนวณและทำข้อสอบวัดระดับได้ทันที',
     trap: 'คำเตือน: เนื้อหาจัดทำเพื่อการเรียนรู้และบริหารความเสี่ยงเท่านั้น ไม่ใช่คำแนะนำการลงทุน',
     cardNumber: 61,
     totalCards: 65,
